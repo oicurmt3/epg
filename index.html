@@ -29,6 +29,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);border-
 .choice{display:flex;gap:9px;align-items:flex-start;padding:8px 0;color:var(--text)}
 .choice input{width:auto;margin-top:4px;accent-color:var(--accent2)}
 .sub{background:var(--panel2);border-radius:10px;padding:14px;margin-top:12px}
+.sub .sub{border:1px solid var(--line);background:#1a2740}
 .muted,.small{color:var(--muted);font-size:13px}
 .small{font-size:12px}
 .notes{background:#152033;border-left:3px solid var(--accent2);padding:10px 12px;margin:0 0 14px;border-radius:0 8px 8px 0}
@@ -62,7 +63,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 .official-resources li{margin:12px 0}
 .official-resources a{display:inline-block;margin-bottom:2px}
 .help-warning{background:#332a23;border:1px solid #79624c;border-radius:9px;padding:12px;color:#ffe0b9!important}
-@media(max-width:650px){.grid,.grid3{grid-template-columns:1fr}.wrap{padding:16px 12px 45px}.card{padding:14px}.actions button{flex:1}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.grid3{grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr) minmax(0,.88fr);gap:8px}.grid3 select{padding-left:8px;padding-right:4px;font-size:14px}.wrap{padding:16px 12px 45px}.card{padding:14px}.actions button{flex:1}}
 @media(max-width:480px){.sticky-top-nav{justify-content:center;gap:6px;padding:6px}.sticky-top-nav a,.sticky-top-nav button{font-size:11px;padding:7px 9px}}
 </style>
 </head>
@@ -239,14 +240,23 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </ul></div>
   <label class="choice"><input type="checkbox" id="signedByOther"> Another person will sign in my presence and at my direction.</label>
   <div class="grid hidden" id="directionFields"><div class="full"><label for="signerName">Full name of person signing at the appointor’s direction</label><input id="signerName"></div></div>
-  <div class="grid" style="margin-top:12px">
-    <div><label for="w1Name">Authorised witness – full name</label><input id="w1Name"></div>
-    <div><label for="w1Address">Authorised witness – address</label><input id="w1Address"></div>
-    <div><label for="w1Occupation">Occupation of authorised witness</label><select id="w1Occupation"><option value="">Select occupation</option></select><input id="w1OccupationOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of authorised witness"></div>
-    <div><label for="w1Date">Authorised witness – date</label><input type="date" id="w1Date"></div>
-    <div><label for="w2Name">Other witness – full name</label><input id="w2Name"></div>
-    <div><label for="w2Address">Other witness – address</label><input id="w2Address"></div>
-    <div><label for="w2Date">Other witness – date</label><input type="date" id="w2Date"></div>
+  <div class="sub">
+    <h3>Witness 1</h3>
+    <div class="grid">
+      <div><label for="w1Name">Full name</label><input id="w1Name"></div>
+      <div><label for="w1Address">Address</label><input id="w1Address"></div>
+      <div><label for="w1Occupation">Occupation</label><select id="w1Occupation"><option value="">Select occupation</option></select><input id="w1OccupationOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of witness 1"></div>
+      <div><label for="w1Date">Date</label><input type="date" id="w1Date"></div>
+    </div>
+  </div>
+  <div class="sub">
+    <h3>Witness 2</h3>
+    <div class="grid">
+      <div><label for="w2Name">Full name</label><input id="w2Name"></div>
+      <div><label for="w2Address">Address</label><input id="w2Address"></div>
+      <div><label for="w2Occupation">Occupation</label><select id="w2Occupation"><option value="">Select occupation</option></select><input id="w2OccupationOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of witness 2"></div>
+      <div><label for="w2Date">Date</label><input type="date" id="w2Date"></div>
+    </div>
   </div>
 </section>
 
@@ -347,7 +357,7 @@ function normalizeMonth(v){
   if (/^\d{1,2}$/.test(t)) return MONTHS[Number(t) - 1] || "";
   return "";
 }
-function isOccupationSelect(el){ return el && el.tagName === "SELECT" && (el.id === "w1Occupation" || /W1Occ$/.test(el.id)); }
+function isOccupationSelect(el){ return el && el.tagName === "SELECT" && (el.id === "w1Occupation" || el.id === "w2Occupation" || /W[12]Occ$/.test(el.id)); }
 function occupationText(id){
   const el = document.getElementById(id);
   if (!el) return "";
@@ -537,7 +547,8 @@ function appointedSubs(){
   return collectPeople("substitute").filter(p => p.n <= 2 || p.name || p.address || p.subFor);
 }
 function acceptanceCard(prefix, title){
-  return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">Name of appointee</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">Date</label><input type="date" id="${prefix}Date"></div><div><label for="${prefix}W1Name">Authorised witness – full name</label><input id="${prefix}W1Name"></div><div><label for="${prefix}W1Address">Authorised witness – address</label><input id="${prefix}W1Address"></div><div><label for="${prefix}W1Occ">Occupation of authorised witness</label><select id="${prefix}W1Occ"><option value="">Select occupation</option></select><input id="${prefix}W1OccOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of authorised witness"></div><div><label for="${prefix}W1Date">Authorised witness – date</label><input type="date" id="${prefix}W1Date"></div><div><label for="${prefix}W2Name">Other witness – full name</label><input id="${prefix}W2Name"></div><div><label for="${prefix}W2Address">Other witness – address</label><input id="${prefix}W2Address"></div><div><label for="${prefix}W2Date">Other witness – date</label><input type="date" id="${prefix}W2Date"></div></div></div>`;
+  const witness = (n) => `<div class="sub"><h3>Witness ${n}</h3><div class="grid"><div><label for="${prefix}W${n}Name">Full name</label><input id="${prefix}W${n}Name"></div><div><label for="${prefix}W${n}Address">Address</label><input id="${prefix}W${n}Address"></div><div><label for="${prefix}W${n}Occ">Occupation</label><select id="${prefix}W${n}Occ"><option value="">Select occupation</option></select><input id="${prefix}W${n}OccOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of witness ${n}"></div><div><label for="${prefix}W${n}Date">Date</label><input type="date" id="${prefix}W${n}Date"></div></div></div>`;
+  return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">Name of appointee</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">Date</label><input type="date" id="${prefix}Date"></div></div>${witness(1)}${witness(2)}</div>`;
 }
 const carriedAccept = {};
 function appointorDate(){
@@ -579,6 +590,7 @@ function carryAcceptanceBlock(prefix, name){
   carryAcceptance(prefix + "W1Date", val("w1Date"));
   carryAcceptance(prefix + "W2Name", val("w2Name"));
   carryAcceptance(prefix + "W2Address", val("w2Address"));
+  carryAcceptance(prefix + "W2Occ", val("w2Occupation"));
   carryAcceptance(prefix + "W2Date", val("w2Date"));
 }
 function renderAcceptances(){
@@ -652,7 +664,7 @@ function refreshCarrySources(){
   refreshSubForOptions();
   renderAcceptances();
 }
-["g1Name","g2Name","s1Name","s2Name","day","month","year","madeOn","w1Name","w1Address","w1Occupation","w1OccupationOther","w1Date","w2Name","w2Address","w2Date","s1For","s2For"].forEach(id => {
+["g1Name","g2Name","s1Name","s2Name","day","month","year","madeOn","w1Name","w1Address","w1Occupation","w1OccupationOther","w1Date","w2Name","w2Address","w2Occupation","w2OccupationOther","w2Date","s1For","s2For"].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener("input", refreshCarrySources);
   el.addEventListener("change", refreshCarrySources);
@@ -664,6 +676,7 @@ function refreshCarrySources(){
   renderAcceptances();
 }));
 document.getElementById("w1Occupation").addEventListener("change", () => syncOccOther("w1Occupation"));
+document.getElementById("w2Occupation").addEventListener("change", () => syncOccOther("w2Occupation"));
 document.getElementById("acceptanceForms").addEventListener("change", e => {
   if (isOccupationSelect(e.target)) syncOccOther(e.target.id);
 });
@@ -717,7 +730,7 @@ function reviewForm(){
   }
   const appointees = [...appointedGuardians(), ...appointedSubs()].map(p => p.name).filter(Boolean);
   const barred = [val("apName"), val("signerName"), ...appointees];
-  [["w1Name","authorised witness"],["w2Name","other witness"]].forEach(([id, label]) => {
+  [["w1Name","witness 1"],["w2Name","witness 2"]].forEach(([id, label]) => {
     barred.forEach(name => { if (namesEqual(val(id), name)) errors.push("The " + label + " cannot be the appointor, a person signing for the appointor, or an appointee (s 110E(2) and Schedule 1)."); });
   });
   if (checked("signedByOther") && !val("signerName")) errors.push("Enter the name of the person who will sign at the appointor’s direction (s 110E(1)(b)).");
@@ -1004,7 +1017,7 @@ function exportJson(){
 }
 function restoreOccupationFields(fields){
   Object.keys(fields || {}).forEach(id => {
-    if (id !== "w1Occupation" && !/W1Occ$/.test(id)) return;
+    if (id !== "w1Occupation" && id !== "w2Occupation" && !/W[12]Occ$/.test(id)) return;
     if (!document.getElementById(id)) return;
     const raw = String(fields[id]?.value ?? "");
     const other = fields[id + "Other"] ? String(fields[id + "Other"].value ?? "") : "";
@@ -1078,6 +1091,7 @@ document.getElementById("clearForm").addEventListener("click", () => {
   hideSub2();
   fillDayOptions();
   syncOccOther("w1Occupation");
+  syncOccOther("w2Occupation");
   Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
   document.getElementById("reviewBox").classList.add("hidden");
   sync();
@@ -1085,6 +1099,7 @@ document.getElementById("clearForm").addEventListener("click", () => {
 });
 fillMadeOnSelects();
 fillOccupationSelect(document.getElementById("w1Occupation"));
+fillOccupationSelect(document.getElementById("w2Occupation"));
 sync();
 </script>
 </body>
