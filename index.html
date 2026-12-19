@@ -808,10 +808,12 @@ async function make(){
     const boxH = Math.max(9, lines.length * 5 + 4);
     return { label, lines, boxH, strike: !!strike, x, width };
   }
+  const LABEL_ABOVE = 1.8;
+  const LABEL_BELOW = 2.2;
   function drawField(spec, top){
     setBody(8, "normal", mute);
     doc.text(spec.label, spec.x, top);
-    const boxTop = top + 3.6;
+    const boxTop = top + LABEL_BELOW;
     doc.setDrawColor(...line);
     doc.setFillColor(...(spec.strike ? [236, 238, 241] : fill));
     doc.setLineWidth(0.3);
@@ -831,7 +833,8 @@ async function make(){
   }
   function field(label, value, strike){
     const spec = fieldAt(L, CONTENT, label, value, strike);
-    need(3.6 + spec.boxH + 3.2);
+    need(LABEL_ABOVE + LABEL_BELOW + spec.boxH + 3.2);
+    y += LABEL_ABOVE;
     y = drawField(spec, y) + 3.2;
   }
   function fieldPair(left, right){
@@ -842,16 +845,18 @@ async function make(){
     const boxH = Math.max(a.boxH, b.boxH);
     a.boxH = boxH;
     b.boxH = boxH;
-    need(3.6 + boxH + 3.2);
+    need(LABEL_ABOVE + LABEL_BELOW + boxH + 3.2);
+    y += LABEL_ABOVE;
     const top = y;
     drawField(a, top);
     y = drawField(b, top) + 3.2;
   }
   function signBox(label){
-    need(24);
+    need(26);
+    y += LABEL_ABOVE;
     setBody(8, "normal", mute);
     doc.text(label, L, y);
-    y += 3.6;
+    y += LABEL_BELOW;
     doc.setDrawColor(...line);
     doc.setFillColor(255, 255, 255);
     doc.setLineWidth(0.35);
@@ -861,6 +866,14 @@ async function make(){
     doc.setTextColor(...mute);
     doc.text("✍", L + 4.2, y + 10.6);
     y += 19.4;
+  }
+  function signRule(){
+    need(6);
+    if (y <= 18) return;
+    doc.setDrawColor(214, 221, 230);
+    doc.setLineWidth(0.25);
+    doc.line(L, y, W - R, y);
+    y += 5;
   }
   function crossedNote(){
     write("Crossed out. Appointor to initial: __________", { size:8, style:"bold", mute:true, after:2 });
@@ -992,17 +1005,21 @@ async function make(){
   write("Signed by:", { style:"bold", after:1.2 });
   signBox(checked("signedByOther") ? "Appointor’s signature, if signing personally" : "Appointor’s signature");
   if (checked("signedByOther")) {
+    need(54);
+    signRule();
     write("Signed in the presence of, and at the direction of, the appointor by:", { after:1.2 });
     field("Full name of person signing at the appointor’s direction", val("signerName"));
     signBox("Signature of person signing at the appointor’s direction");
   }
-  need(78);
+  need(88);
+  signRule();
   write("Witness 1 — authorised to witness statutory declarations", { style:"bold", after:1.2 });
   signBox("Witness 1 signature");
   fieldPair({ label:"Full name", value: val("w1Name") }, { label:"Date", value: val("w1Date") });
   field("Address", val("w1Address"));
   field("Occupation", val("w1Occupation"));
-  need(78);
+  need(88);
+  signRule();
   write("Witness 2", { style:"bold", after:1.2 });
   signBox("Witness 2 signature");
   fieldPair({ label:"Full name", value: val("w2Name") }, { label:"Date", value: val("w2Date") });
@@ -1034,13 +1051,15 @@ async function make(){
     write(kind === "substitute enduring guardian" ? "accept the appointment as a substitute enduring guardian." : "accept the appointment as an enduring guardian.", { after:2 });
     write("Signed by:", { style:"bold", after:1.2 });
     signBox("Appointee’s signature");
-    need(78);
+    need(88);
+    signRule();
     write("Witness 1 — authorised to witness statutory declarations", { style:"bold", after:1.2 });
     signBox("Witness 1 signature");
     fieldPair({ label:"Full name", value: val(prefix + "W1Name") }, { label:"Date", value: val(prefix + "W1Date") });
     field("Address", val(prefix + "W1Address"));
     field("Occupation", val(prefix + "W1Occ"));
-    need(78);
+    need(88);
+    signRule();
     write("Witness 2", { style:"bold", after:1.2 });
     signBox("Witness 2 signature");
     fieldPair({ label:"Full name", value: val(prefix + "W2Name") }, { label:"Date", value: val(prefix + "W2Date") });
