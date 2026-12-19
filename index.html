@@ -21,6 +21,9 @@ p{color:var(--muted);margin:6px 0 12px}
 .full{grid-column:1/-1}
 label{display:block;font-size:13px;color:#c5d0e0;margin:0 0 5px}
 input,textarea,select{width:100%;background:#0f1929;border:1px solid #43536d;border-radius:8px;padding:10px 11px;color:var(--text);font:inherit;min-width:0}
+select,input[type="date"]{min-height:44px;color-scheme:dark}
+input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.9;filter:invert(1)}
+.occ-other{margin-top:8px}
 textarea{min-height:82px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
 .choice{display:flex;gap:9px;align-items:flex-start;padding:8px 0;color:var(--text)}
@@ -126,15 +129,18 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 <section class="card">
   <h2>Appointor</h2>
   <div class="notes"><p>To make an enduring power of guardianship, you must be 18 years of age or older and have full legal capacity. A person who makes an enduring power of guardianship is called “the appointor”.</p></div>
+  <div class="grid">
+    <div class="full"><label for="madeOn">Date the enduring power of guardianship is made</label><input type="date" id="madeOn"><p class="small">Choosing a date fills the day, month and year used on the form.</p></div>
+  </div>
   <div class="grid3">
-    <div><label for="day">Day</label><input id="day" placeholder="e.g. 19"></div>
-    <div><label for="month">Month</label><input id="month" placeholder="e.g. December"></div>
-    <div><label for="year">Year</label><input id="year" placeholder="2026"></div>
+    <div><label for="day">Day</label><select id="day"><option value="">Day</option></select></div>
+    <div><label for="month">Month</label><select id="month"><option value="">Month</option></select></div>
+    <div><label for="year">Year</label><select id="year"><option value="">Year</option></select></div>
   </div>
   <div class="grid" style="margin-top:12px">
     <div class="full"><label for="apName">Appointor’s full name</label><input id="apName" autocomplete="name"></div>
     <div class="full"><label for="apAddress">Appointor’s residential address</label><textarea id="apAddress" rows="2" autocomplete="street-address"></textarea></div>
-    <div><label for="dob">Appointor’s date of birth</label><input id="dob" placeholder="DD/MM/YYYY"></div>
+    <div><label for="dob">Appointor’s date of birth</label><input type="date" id="dob"></div>
   </div>
 </section>
 
@@ -166,8 +172,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </ul></div>
   <label class="choice"><input type="checkbox" id="appointSubs"> I appoint one or more substitute enduring guardians.</label>
   <div id="subFields">
-    <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">Appointee’s full name</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><input id="s1For"></div><div class="full"><label for="s1Address">Appointee’s residential address</label><textarea id="s1Address"></textarea></div></div></div>
-    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
+    <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">Appointee’s full name</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><select id="s1For"><option value="">Select an enduring guardian</option></select></div><div class="full"><label for="s1Address">Appointee’s residential address</label><textarea id="s1Address"></textarea></div></div></div>
+    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><select id="s2For"><option value="">Select an enduring guardian</option></select></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
     <div id="extraSubs"></div>
     <button class="secondary" type="button" id="addSub" style="margin-top:12px">Add another substitute enduring guardian</button>
     <div style="margin-top:12px"><label for="subCirc">Circumstances in which the substitute enduring guardian(s) are to act</label><textarea id="subCirc" placeholder="For example: if my sole enduring guardian dies or becomes incapacitated, my substitute enduring guardian is to be my sole enduring guardian."></textarea></div>
@@ -236,11 +242,11 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   <div class="grid" style="margin-top:12px">
     <div><label for="w1Name">Authorised witness – full name</label><input id="w1Name"></div>
     <div><label for="w1Address">Authorised witness – address</label><input id="w1Address"></div>
-    <div><label for="w1Occupation">Occupation of authorised witness</label><input id="w1Occupation"></div>
-    <div><label for="w1Date">Authorised witness – date</label><input id="w1Date" placeholder="DD/MM/YYYY"></div>
+    <div><label for="w1Occupation">Occupation of authorised witness</label><select id="w1Occupation"><option value="">Select occupation</option></select><input id="w1OccupationOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of authorised witness"></div>
+    <div><label for="w1Date">Authorised witness – date</label><input type="date" id="w1Date"></div>
     <div><label for="w2Name">Other witness – full name</label><input id="w2Name"></div>
     <div><label for="w2Address">Other witness – address</label><input id="w2Address"></div>
-    <div><label for="w2Date">Other witness – date</label><input id="w2Date" placeholder="DD/MM/YYYY"></div>
+    <div><label for="w2Date">Other witness – date</label><input type="date" id="w2Date"></div>
   </div>
 </section>
 
@@ -318,11 +324,166 @@ FUNCTIONS.forEach((t, i) => {
   fnList.appendChild(l);
 });
 
-function val(id){ return (document.getElementById(id)?.value || "").trim(); }
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const OTHER_OCC = "__other__";
+const WITNESS_OCCUPATIONS = [
+  "Academic (post-secondary institution)","Accountant","Architect","Australian Consular Officer","Australian Diplomatic Officer","Bailiff","Bank manager","Chartered secretary, governance adviser or risk manager","Chemist","Chiropractor","Company auditor or liquidator","Court officer","Defence force officer","Dentist","Doctor","Electorate officer of a member of State Parliament","Engineer","Industrial organisation secretary","Insurance broker","Justice of the Peace","Landgate officer","Lawyer","Local government CEO or deputy CEO","Local government councillor","Loss adjuster","Marriage celebrant","Member of Parliament","Midwife","Minister of religion","Nurse","Optometrist","Paramedic","Patent attorney","Physiotherapist","Podiatrist","Police officer","Post office manager","Psychologist","Public notary","Public servant (Commonwealth)","Public servant (State)","Real estate agent","Settlement agent","Sheriff or deputy sheriff","Surveyor","Registered teacher","Tribunal officer","Veterinarian"
+];
+function isoToAu(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+}
+function auToIso(s){
+  const v = String(s || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+  if (!m) return "";
+  return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+}
+function normalizeMonth(v){
+  const t = String(v || "").trim();
+  const named = MONTHS.find(m => m.toLowerCase() === t.toLowerCase());
+  if (named) return named;
+  if (/^\d{1,2}$/.test(t)) return MONTHS[Number(t) - 1] || "";
+  return "";
+}
+function isOccupationSelect(el){ return el && el.tagName === "SELECT" && (el.id === "w1Occupation" || /W1Occ$/.test(el.id)); }
+function occupationText(id){
+  const el = document.getElementById(id);
+  if (!el) return "";
+  if (el.value === OTHER_OCC) return (document.getElementById(id + "Other")?.value || "").trim();
+  return (el.value || "").trim();
+}
+function val(id){
+  const el = document.getElementById(id);
+  if (!el) return "";
+  if (el.type === "date") return isoToAu(el.value);
+  if (isOccupationSelect(el)) return occupationText(id);
+  return (el.value || "").trim();
+}
+function fillOccupationSelect(el){
+  if (!el || el.options.length > 1) return;
+  WITNESS_OCCUPATIONS.forEach(name => el.appendChild(new Option(name, name)));
+  el.appendChild(new Option("Other (enter occupation)", OTHER_OCC));
+}
+function syncOccOther(id){
+  const el = document.getElementById(id);
+  const other = document.getElementById(id + "Other");
+  if (!el || !other) return;
+  const show = el.value === OTHER_OCC;
+  other.classList.toggle("hidden", !show);
+  if (!show) other.value = "";
+}
+function setOccupation(id, text){
+  const el = document.getElementById(id);
+  if (!el) return;
+  fillOccupationSelect(el);
+  const other = document.getElementById(id + "Other");
+  const value = String(text || "").trim();
+  if (!value) {
+    el.value = "";
+    if (other) { other.value = ""; other.classList.add("hidden"); }
+    return;
+  }
+  if (WITNESS_OCCUPATIONS.includes(value)) {
+    el.value = value;
+    if (other) { other.value = ""; other.classList.add("hidden"); }
+    return;
+  }
+  el.value = OTHER_OCC;
+  if (other) { other.value = value; other.classList.remove("hidden"); }
+}
+function daysInMonth(monthName, year){
+  const idx = MONTHS.indexOf(monthName);
+  if (idx < 0) return 31;
+  const y = /^\d{4}$/.test(year) ? Number(year) : 2024;
+  return new Date(y, idx + 1, 0).getDate();
+}
+function fillDayOptions(){
+  const day = document.getElementById("day");
+  const current = day.value;
+  const max = daysInMonth(val("month"), val("year"));
+  day.innerHTML = `<option value="">Day</option>`;
+  for (let d = 1; d <= max; d++) day.appendChild(new Option(String(d), String(d)));
+  if (current) day.value = String(Math.min(Number(current), max));
+}
+function fillMadeOnSelects(){
+  const month = document.getElementById("month");
+  const year = document.getElementById("year");
+  if (month.options.length < 2) MONTHS.forEach(name => month.appendChild(new Option(name, name)));
+  const now = new Date().getFullYear();
+  const selected = year.value;
+  year.innerHTML = `<option value="">Year</option>`;
+  for (let y = 2006; y <= now + 1; y++) year.appendChild(new Option(String(y), String(y)));
+  if (selected && !Array.from(year.options).some(o => o.value === selected)) year.appendChild(new Option(selected, selected));
+  if (selected) year.value = selected;
+  fillDayOptions();
+}
+function partsToIso(){
+  const day = val("day"), month = val("month"), year = val("year");
+  const idx = MONTHS.indexOf(month);
+  if (!day || idx < 0 || !/^\d{4}$/.test(year)) return "";
+  const d = Number(day);
+  if (d < 1 || d > daysInMonth(month, year)) return "";
+  return year + "-" + String(idx + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+function applyMadeOn(){
+  const iso = document.getElementById("madeOn").value;
+  if (!iso) return;
+  const [y, m, d] = iso.split("-");
+  const year = document.getElementById("year");
+  if (!Array.from(year.options).some(o => o.value === y)) year.appendChild(new Option(y, y));
+  year.value = y;
+  document.getElementById("month").value = MONTHS[Number(m) - 1] || "";
+  fillDayOptions();
+  document.getElementById("day").value = String(Number(d));
+}
+function syncMadeOnFromParts(){
+  const iso = partsToIso();
+  if (iso) document.getElementById("madeOn").value = iso;
+}
+function guardianChoices(){
+  return appointedGuardians().map(p => p.name).filter(Boolean);
+}
+function fillSubForSelect(target){
+  const el = typeof target === "string" ? document.getElementById(target) : target;
+  if (!el) return;
+  const current = el.value;
+  const names = guardianChoices();
+  el.innerHTML = "";
+  el.appendChild(new Option("Select an enduring guardian", ""));
+  names.forEach(name => el.appendChild(new Option(name, name)));
+  if (current && !names.includes(current)) el.appendChild(new Option(current, current));
+  if (current) el.value = current;
+}
+function subForIds(){
+  const ids = ["s1For"];
+  if (sub2Shown()) ids.push("s2For");
+  extraIds("s").filter(id => /^s\d+$/.test(id)).forEach(id => ids.push(id + "For"));
+  return ids;
+}
+function refreshSubForOptions(){ subForIds().forEach(fillSubForSelect); }
+function applyImportedValue(el, value){
+  if (!el) return;
+  const v = String(value ?? "");
+  if (el.type === "checkbox") { el.checked = !!value; return; }
+  if (el.type === "date") { el.value = auToIso(v); return; }
+  if (el.id === "day") { el.value = /^\d{1,2}$/.test(v.trim()) ? String(Number(v)) : ""; return; }
+  if (el.id === "month") { el.value = normalizeMonth(v); return; }
+  if (el.id === "year") {
+    const y = v.trim();
+    if (y && !Array.from(el.options).some(o => o.value === y)) el.appendChild(new Option(y, y));
+    el.value = y;
+    return;
+  }
+  if (isOccupationSelect(el)) { setOccupation(el.id, v === OTHER_OCC ? (document.getElementById(el.id + "Other")?.value || "") : v); return; }
+  if (/^s\d+For$/.test(el.id) && v && !Array.from(el.options).some(o => o.value === v)) el.appendChild(new Option(v, v));
+  el.value = v;
+}
 function checked(id){ return !!document.getElementById(id)?.checked; }
 function radio(n){ return document.querySelector(`input[name="${n}"]:checked`)?.value; }
 function extraIds(prefix){
-  return Array.from(document.querySelectorAll(`[id^="${prefix}"][id$="Name"]`)).map(el => el.id.replace(/Name$/, "")).filter(id => /^[a-z]+\d+$/.test(id) && Number(id.replace(/\D/g,"")) > 2);
+  return Array.from(document.querySelectorAll(`[id^="${prefix}"][id$="Name"]`)).map(el => el.id.replace(/Name$/, "")).filter(id => new RegExp("^" + prefix + "\\d+$").test(id) && Number(id.slice(prefix.length)) > 2);
 }
 function sub2Shown(){ return !document.getElementById("sub2Block").classList.contains("hidden"); }
 function showSub2(){ document.getElementById("sub2Block").classList.remove("hidden"); }
@@ -338,10 +499,14 @@ function personBlock(kind, n){
   if (kind === "guardian") {
     wrap.innerHTML = `<h3>Additional joint enduring guardian ${n}</h3><div class="grid"><div><label for="g${n}Name">Appointee’s full name</label><input id="g${n}Name"></div><div class="full"><label for="g${n}Address">Appointee’s residential address</label><textarea id="g${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
   } else {
-    wrap.innerHTML = `<h3>Additional substitute enduring guardian ${n}</h3><div class="grid"><div><label for="s${n}Name">Appointee’s full name</label><input id="s${n}Name"></div><div><label for="s${n}For">In substitution of (enduring guardian’s name)</label><input id="s${n}For"></div><div class="full"><label for="s${n}Address">Appointee’s residential address</label><textarea id="s${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
+    wrap.innerHTML = `<h3>Additional substitute enduring guardian ${n}</h3><div class="grid"><div><label for="s${n}Name">Appointee’s full name</label><input id="s${n}Name"></div><div><label for="s${n}For">In substitution of (enduring guardian’s name)</label><select id="s${n}For"></select></div><div class="full"><label for="s${n}Address">Appointee’s residential address</label><textarea id="s${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
+    fillSubForSelect(wrap.querySelector("#s" + n + "For"));
   }
-  wrap.querySelector("[data-remove]").addEventListener("click", () => { wrap.remove(); renderAcceptances(); });
-  wrap.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", renderAcceptances));
+  wrap.querySelector("[data-remove]").addEventListener("click", () => { wrap.remove(); refreshSubForOptions(); renderAcceptances(); });
+  wrap.querySelectorAll("input,textarea,select").forEach(el => {
+    el.addEventListener("input", () => { if (/^g\d+Name$/.test(el.id)) refreshSubForOptions(); renderAcceptances(); });
+    el.addEventListener("change", () => { if (/^g\d+Name$/.test(el.id)) refreshSubForOptions(); renderAcceptances(); });
+  });
   return wrap;
 }
 function nextNumber(kind){
@@ -372,7 +537,7 @@ function appointedSubs(){
   return collectPeople("substitute").filter(p => p.n <= 2 || p.name || p.address || p.subFor);
 }
 function acceptanceCard(prefix, title){
-  return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">Name of appointee</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">Date</label><input id="${prefix}Date" placeholder="DD/MM/YYYY"></div><div><label for="${prefix}W1Name">Authorised witness – full name</label><input id="${prefix}W1Name"></div><div><label for="${prefix}W1Address">Authorised witness – address</label><input id="${prefix}W1Address"></div><div><label for="${prefix}W1Occ">Occupation of authorised witness</label><input id="${prefix}W1Occ"></div><div><label for="${prefix}W1Date">Authorised witness – date</label><input id="${prefix}W1Date" placeholder="DD/MM/YYYY"></div><div><label for="${prefix}W2Name">Other witness – full name</label><input id="${prefix}W2Name"></div><div><label for="${prefix}W2Address">Other witness – address</label><input id="${prefix}W2Address"></div><div><label for="${prefix}W2Date">Other witness – date</label><input id="${prefix}W2Date" placeholder="DD/MM/YYYY"></div></div></div>`;
+  return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">Name of appointee</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">Date</label><input type="date" id="${prefix}Date"></div><div><label for="${prefix}W1Name">Authorised witness – full name</label><input id="${prefix}W1Name"></div><div><label for="${prefix}W1Address">Authorised witness – address</label><input id="${prefix}W1Address"></div><div><label for="${prefix}W1Occ">Occupation of authorised witness</label><select id="${prefix}W1Occ"><option value="">Select occupation</option></select><input id="${prefix}W1OccOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of authorised witness"></div><div><label for="${prefix}W1Date">Authorised witness – date</label><input type="date" id="${prefix}W1Date"></div><div><label for="${prefix}W2Name">Other witness – full name</label><input id="${prefix}W2Name"></div><div><label for="${prefix}W2Address">Other witness – address</label><input id="${prefix}W2Address"></div><div><label for="${prefix}W2Date">Other witness – date</label><input type="date" id="${prefix}W2Date"></div></div></div>`;
 }
 const carriedAccept = {};
 function appointorDate(){
@@ -384,12 +549,25 @@ function appointorDate(){
   if (!dd || !mm || !/^\d{4}$/.test(year)) return "";
   return dd + "/" + mm + "/" + year;
 }
+function carryFieldValue(el){
+  if (!el) return "";
+  if (el.type === "date") return isoToAu(el.value);
+  if (isOccupationSelect(el)) return occupationText(el.id);
+  return (el.value || "").trim();
+}
+function setCarryField(el, incoming){
+  if (!el) return;
+  if (el.type === "date") { el.value = auToIso(incoming); return; }
+  if (isOccupationSelect(el)) { setOccupation(el.id, incoming); return; }
+  el.value = incoming;
+}
 function carryAcceptance(id, source){
   const el = document.getElementById(id);
   if (!el) return;
   const incoming = source || "";
   const previous = carriedAccept[id];
-  if (!el.value || (previous !== undefined && el.value === previous)) el.value = incoming;
+  const current = carryFieldValue(el);
+  if (!current || (previous !== undefined && current === previous)) setCarryField(el, incoming);
   carriedAccept[id] = incoming;
 }
 function carryAcceptanceBlock(prefix, name){
@@ -406,7 +584,7 @@ function carryAcceptanceBlock(prefix, name){
 function renderAcceptances(){
   const box = document.getElementById("acceptanceForms");
   const saved = {};
-  box.querySelectorAll("input").forEach(el => { saved[el.id] = el.value; });
+  box.querySelectorAll("input,select").forEach(el => { saved[el.id] = el.value; });
   const guardians = appointedGuardians();
   const subs = appointedSubs();
   let html = "";
@@ -415,7 +593,13 @@ function renderAcceptances(){
   const sCount = checked("appointSubs") ? Math.max(1, subs.length) : 0;
   for (let i = 1; i <= sCount; i++) html += acceptanceCard("sa" + i, "Acceptance of appointment as substitute enduring guardian " + i);
   box.innerHTML = html;
-  Object.entries(saved).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+  box.querySelectorAll("select").forEach(fillOccupationSelect);
+  Object.entries(saved).forEach(([id, value]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = value;
+    if (isOccupationSelect(el)) syncOccOther(id);
+  });
   const sole = radio("guardianType") !== "joint";
   guardians.forEach((g, idx) => carryAcceptanceBlock("ea" + (idx + 1), g.name));
   if (!sole) {
@@ -430,6 +614,7 @@ function sync(){
   document.getElementById("functionChoices").classList.toggle("hidden", radio("functionsMode") !== "selected");
   document.getElementById("subFields").classList.toggle("hidden", !checked("appointSubs"));
   document.getElementById("directionFields").classList.toggle("hidden", !checked("signedByOther"));
+  refreshSubForOptions();
   renderAcceptances();
 }
 document.querySelectorAll('input[name="guardianType"],input[name="functionsMode"],#appointSubs,#signedByOther').forEach(x => x.addEventListener("change", sync));
@@ -442,26 +627,47 @@ document.getElementById("addSub").addEventListener("click", () => {
   if (!sub2Shown()) { showSub2(); renderAcceptances(); return; }
   const n = nextNumber("sub");
   document.getElementById("extraSubs").appendChild(personBlock("sub", n));
+  refreshSubForOptions();
   renderAcceptances();
 });
 document.getElementById("removeSub2").addEventListener("click", () => {
   const extras = extraIds("s").map(id => Number(id.slice(1))).sort((a, b) => a - b);
   if (!extras.length) { hideSub2(); renderAcceptances(); return; }
   const remaining = extras.map(n => ({ name: val("s" + n + "Name"), subFor: val("s" + n + "For"), address: val("s" + n + "Address") }));
+  refreshSubForOptions();
   document.getElementById("s2Name").value = remaining[0].name;
-  document.getElementById("s2For").value = remaining[0].subFor;
+  applyImportedValue(document.getElementById("s2For"), remaining[0].subFor);
   document.getElementById("s2Address").value = remaining[0].address;
   document.getElementById("extraSubs").innerHTML = "";
   remaining.slice(1).forEach((person, idx) => {
     const n = 3 + idx;
     document.getElementById("extraSubs").appendChild(personBlock("sub", n));
     document.getElementById("s" + n + "Name").value = person.name;
-    document.getElementById("s" + n + "For").value = person.subFor;
+    applyImportedValue(document.getElementById("s" + n + "For"), person.subFor);
     document.getElementById("s" + n + "Address").value = person.address;
   });
   renderAcceptances();
 });
-["g1Name","g2Name","s1Name","s2Name","day","month","year","w1Name","w1Address","w1Occupation","w1Date","w2Name","w2Address","w2Date"].forEach(id => document.getElementById(id).addEventListener("input", renderAcceptances));
+function refreshCarrySources(){
+  refreshSubForOptions();
+  renderAcceptances();
+}
+["g1Name","g2Name","s1Name","s2Name","day","month","year","madeOn","w1Name","w1Address","w1Occupation","w1OccupationOther","w1Date","w2Name","w2Address","w2Date","s1For","s2For"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", refreshCarrySources);
+  el.addEventListener("change", refreshCarrySources);
+});
+["input","change"].forEach(evt => document.getElementById("madeOn").addEventListener(evt, () => { applyMadeOn(); renderAcceptances(); }));
+["day","month","year"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+  if (id !== "day") fillDayOptions();
+  syncMadeOnFromParts();
+  renderAcceptances();
+}));
+document.getElementById("w1Occupation").addEventListener("change", () => syncOccOther("w1Occupation"));
+document.getElementById("acceptanceForms").addEventListener("change", e => {
+  if (isOccupationSelect(e.target)) syncOccOther(e.target.id);
+});
+document.getElementById("dob").max = (() => { const now = new Date(); return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0"); })();
 
 function parseDob(s){
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
@@ -485,7 +691,7 @@ function reviewForm(){
   if (!val("apAddress")) errors.push("Enter the appointor’s residential address.");
   if (!val("dob")) errors.push("Enter the appointor’s date of birth.");
   const dob = parseDob(val("dob"));
-  if (val("dob") && !dob) warnings.push("Date of birth should be entered as DD/MM/YYYY so age can be checked.");
+  if (val("dob") && !dob) warnings.push("Enter a valid date of birth so age can be checked.");
   if (dob && ageOn(dob, new Date()) < 18) errors.push("The appointor must have reached 18 years of age (s 110B).");
   if (!val("g1Name") || !val("g1Address")) errors.push("Enter the full name and residential address of enduring guardian 1.");
   if (radio("guardianType") === "joint") {
@@ -796,6 +1002,16 @@ function exportJson(){
   a.href = url; a.download = "Enduring_Power_of_Guardianship_" + name + ".json";
   document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
 }
+function restoreOccupationFields(fields){
+  Object.keys(fields || {}).forEach(id => {
+    if (id !== "w1Occupation" && !/W1Occ$/.test(id)) return;
+    if (!document.getElementById(id)) return;
+    const raw = String(fields[id]?.value ?? "");
+    const other = fields[id + "Other"] ? String(fields[id + "Other"].value ?? "") : "";
+    if (!raw && !other) return;
+    setOccupation(id, raw === OTHER_OCC ? other : raw);
+  });
+}
 function restoreExtras(data){
   document.getElementById("extraGuardians").innerHTML = "";
   document.getElementById("extraSubs").innerHTML = "";
@@ -812,7 +1028,7 @@ function importJsonFile(file){
       let restored = 0;
       Object.entries(data.fields).forEach(([id, item]) => {
         const el = document.getElementById(id); if (!el || !item || !Object.prototype.hasOwnProperty.call(item, "value")) return;
-        if (el.type === "checkbox") el.checked = !!item.value; else if (el.type !== "radio") el.value = String(item.value ?? "");
+        if (el.type === "checkbox") el.checked = !!item.value; else if (el.type !== "radio") applyImportedValue(el, item.value);
         restored++;
       });
       Object.entries(data.radios).forEach(([name, value]) => {
@@ -824,13 +1040,18 @@ function importJsonFile(file){
       if (data.version === 1 && (val("s1Name") || val("s2Name"))) document.getElementById("appointSubs").checked = true;
       if (data.showSub2 || val("s2Name") || val("s2Address") || val("s2For") || (data.extraSubs || []).length) showSub2();
       else hideSub2();
+      fillDayOptions();
+      syncMadeOnFromParts();
+      restoreOccupationFields(data.fields);
+      refreshSubForOptions();
       Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
       sync();
       Object.entries(data.fields).forEach(([id, item]) => {
         if (!/^(ea|sa)\d+/.test(id) || !item || item.value === "" || item.value == null) return;
         const el = document.getElementById(id);
-        if (el) el.value = String(item.value);
+        if (el) applyImportedValue(el, item.value);
       });
+      restoreOccupationFields(data.fields);
       alert("Import complete. " + restored + " field selections restored. Review the form before generating the PDF.");
     } catch (err) { alert("Could not import this file: " + err.message); }
   };
@@ -855,11 +1076,15 @@ document.getElementById("clearForm").addEventListener("click", () => {
   document.getElementById("extraGuardians").innerHTML = "";
   document.getElementById("extraSubs").innerHTML = "";
   hideSub2();
+  fillDayOptions();
+  syncOccOther("w1Occupation");
   Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
   document.getElementById("reviewBox").classList.add("hidden");
   sync();
   window.scrollTo({ top:0, behavior:"smooth" });
 });
+fillMadeOnSelects();
+fillOccupationSelect(document.getElementById("w1Occupation"));
 sync();
 </script>
 </body>
