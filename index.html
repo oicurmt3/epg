@@ -174,8 +174,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </ul></div>
   <label class="choice"><input type="checkbox" id="appointSubs"> I appoint one or more substitute enduring guardians.</label>
   <div id="subFields">
-    <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">Appointee’s full name</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><select id="s1For"><option value="">Select an enduring guardian</option></select></div><div class="full"><label for="s1Address">Appointee’s residential address</label><textarea id="s1Address"></textarea></div></div></div>
-    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><select id="s2For"><option value="">Select an enduring guardian</option></select></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
+    <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">Appointee’s full name</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><input id="s1For"></div><div class="full"><label for="s1Address">Appointee’s residential address</label><textarea id="s1Address"></textarea></div></div></div>
+    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
     <div id="extraSubs"></div>
     <button class="secondary" type="button" id="addSub" style="margin-top:12px">Add another substitute enduring guardian</button>
     <div style="margin-top:12px"><label for="subCirc">Circumstances in which the substitute enduring guardian(s) are to act</label><textarea id="subCirc" placeholder="For example: if my sole enduring guardian dies or becomes incapacitated, my substitute enduring guardian is to be my sole enduring guardian."></textarea></div>
@@ -453,27 +453,6 @@ function syncMadeOnFromParts(){
   const iso = partsToIso();
   if (iso) document.getElementById("madeOn").value = iso;
 }
-function guardianChoices(){
-  return appointedGuardians().map(p => p.name).filter(Boolean);
-}
-function fillSubForSelect(target){
-  const el = typeof target === "string" ? document.getElementById(target) : target;
-  if (!el) return;
-  const current = el.value;
-  const names = guardianChoices();
-  el.innerHTML = "";
-  el.appendChild(new Option("Select an enduring guardian", ""));
-  names.forEach(name => el.appendChild(new Option(name, name)));
-  if (current && !names.includes(current)) el.appendChild(new Option(current, current));
-  if (current) el.value = current;
-}
-function subForIds(){
-  const ids = ["s1For"];
-  if (sub2Shown()) ids.push("s2For");
-  extraIds("s").filter(id => /^s\d+$/.test(id)).forEach(id => ids.push(id + "For"));
-  return ids;
-}
-function refreshSubForOptions(){ subForIds().forEach(fillSubForSelect); }
 function applyImportedValue(el, value){
   if (!el) return;
   const v = String(value ?? "");
@@ -488,7 +467,6 @@ function applyImportedValue(el, value){
     return;
   }
   if (isOccupationSelect(el)) { setOccupation(el.id, v === OTHER_OCC ? (document.getElementById(el.id + "Other")?.value || "") : v); return; }
-  if (/^s\d+For$/.test(el.id) && v && !Array.from(el.options).some(o => o.value === v)) el.appendChild(new Option(v, v));
   el.value = v;
 }
 function checked(id){ return !!document.getElementById(id)?.checked; }
@@ -510,13 +488,12 @@ function personBlock(kind, n){
   if (kind === "guardian") {
     wrap.innerHTML = `<h3>Additional joint enduring guardian ${n}</h3><div class="grid"><div><label for="g${n}Name">Appointee’s full name</label><input id="g${n}Name"></div><div class="full"><label for="g${n}Address">Appointee’s residential address</label><textarea id="g${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
   } else {
-    wrap.innerHTML = `<h3>Additional substitute enduring guardian ${n}</h3><div class="grid"><div><label for="s${n}Name">Appointee’s full name</label><input id="s${n}Name"></div><div><label for="s${n}For">In substitution of (enduring guardian’s name)</label><select id="s${n}For"></select></div><div class="full"><label for="s${n}Address">Appointee’s residential address</label><textarea id="s${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
-    fillSubForSelect(wrap.querySelector("#s" + n + "For"));
+    wrap.innerHTML = `<h3>Additional substitute enduring guardian ${n}</h3><div class="grid"><div><label for="s${n}Name">Appointee’s full name</label><input id="s${n}Name"></div><div><label for="s${n}For">In substitution of (enduring guardian’s name)</label><input id="s${n}For"></div><div class="full"><label for="s${n}Address">Appointee’s residential address</label><textarea id="s${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
   }
-  wrap.querySelector("[data-remove]").addEventListener("click", () => { wrap.remove(); refreshSubForOptions(); renderAcceptances(); });
+  wrap.querySelector("[data-remove]").addEventListener("click", () => { wrap.remove(); renderAcceptances(); });
   wrap.querySelectorAll("input,textarea,select").forEach(el => {
-    el.addEventListener("input", () => { if (/^g\d+Name$/.test(el.id)) refreshSubForOptions(); renderAcceptances(); });
-    el.addEventListener("change", () => { if (/^g\d+Name$/.test(el.id)) refreshSubForOptions(); renderAcceptances(); });
+    el.addEventListener("input", renderAcceptances);
+    el.addEventListener("change", renderAcceptances);
   });
   return wrap;
 }
@@ -627,7 +604,6 @@ function sync(){
   document.getElementById("functionChoices").classList.toggle("hidden", radio("functionsMode") !== "selected");
   document.getElementById("subFields").classList.toggle("hidden", !checked("appointSubs"));
   document.getElementById("directionFields").classList.toggle("hidden", !checked("signedByOther"));
-  refreshSubForOptions();
   renderAcceptances();
 }
 document.querySelectorAll('input[name="guardianType"],input[name="functionsMode"],#appointSubs,#signedByOther').forEach(x => x.addEventListener("change", sync));
@@ -640,14 +616,12 @@ document.getElementById("addSub").addEventListener("click", () => {
   if (!sub2Shown()) { showSub2(); renderAcceptances(); return; }
   const n = nextNumber("sub");
   document.getElementById("extraSubs").appendChild(personBlock("sub", n));
-  refreshSubForOptions();
   renderAcceptances();
 });
 document.getElementById("removeSub2").addEventListener("click", () => {
   const extras = extraIds("s").map(id => Number(id.slice(1))).sort((a, b) => a - b);
   if (!extras.length) { hideSub2(); renderAcceptances(); return; }
   const remaining = extras.map(n => ({ name: val("s" + n + "Name"), subFor: val("s" + n + "For"), address: val("s" + n + "Address") }));
-  refreshSubForOptions();
   document.getElementById("s2Name").value = remaining[0].name;
   applyImportedValue(document.getElementById("s2For"), remaining[0].subFor);
   document.getElementById("s2Address").value = remaining[0].address;
@@ -661,14 +635,10 @@ document.getElementById("removeSub2").addEventListener("click", () => {
   });
   renderAcceptances();
 });
-function refreshCarrySources(){
-  refreshSubForOptions();
-  renderAcceptances();
-}
 ["g1Name","g2Name","s1Name","s2Name","day","month","year","madeOn","w1Name","w1Address","w1Occupation","w1OccupationOther","w1Date","w2Name","w2Address","w2Occupation","w2OccupationOther","w2Date","s1For","s2For"].forEach(id => {
   const el = document.getElementById(id);
-  el.addEventListener("input", refreshCarrySources);
-  el.addEventListener("change", refreshCarrySources);
+  el.addEventListener("input", renderAcceptances);
+  el.addEventListener("change", renderAcceptances);
 });
 ["input","change"].forEach(evt => document.getElementById("madeOn").addEventListener(evt, () => { applyMadeOn(); renderAcceptances(); }));
 ["day","month","year"].forEach(id => document.getElementById(id).addEventListener("change", () => {
@@ -1057,7 +1027,6 @@ function importJsonFile(file){
       fillDayOptions();
       syncMadeOnFromParts();
       restoreOccupationFields(data.fields);
-      refreshSubForOptions();
       Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
       sync();
       Object.entries(data.fields).forEach(([id, item]) => {

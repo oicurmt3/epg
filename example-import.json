@@ -1,0 +1,507 @@
+{
+  "format": "enduring-power-of-guardianship",
+  "version": 2,
+  "exportedAt": "2026-12-19T14:31:00.000Z",
+  "fields": {
+    "madeOn": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "day": {
+      "type": "select",
+      "value": "19"
+    },
+    "month": {
+      "type": "select",
+      "value": "December"
+    },
+    "year": {
+      "type": "select",
+      "value": "2026"
+    },
+    "apName": {
+      "type": "input",
+      "value": "Alex Example Appointor"
+    },
+    "apAddress": {
+      "type": "textarea",
+      "value": "10 Example Street, Perth WA 6000"
+    },
+    "dob": {
+      "type": "input",
+      "value": "1958-04-12"
+    },
+    "g1Name": {
+      "type": "input",
+      "value": "Jordan Example Guardian"
+    },
+    "g1Address": {
+      "type": "textarea",
+      "value": "21 Guardian Road, Perth WA 6000"
+    },
+    "g2Name": {
+      "type": "input",
+      "value": "Casey Example Guardian"
+    },
+    "g2Address": {
+      "type": "textarea",
+      "value": "22 Guardian Road, Perth WA 6000"
+    },
+    "g3Name": {
+      "type": "input",
+      "value": "Riley Example Guardian"
+    },
+    "g3Address": {
+      "type": "textarea",
+      "value": "23 Guardian Road, Perth WA 6000"
+    },
+    "appointSubs": {
+      "type": "checkbox",
+      "value": true
+    },
+    "s1Name": {
+      "type": "input",
+      "value": "Morgan Example Substitute"
+    },
+    "s1For": {
+      "type": "input",
+      "value": "Jordan Example Guardian"
+    },
+    "s1Address": {
+      "type": "textarea",
+      "value": "31 Substitute Avenue, Perth WA 6000"
+    },
+    "s2Name": {
+      "type": "input",
+      "value": "Quinn Example Substitute"
+    },
+    "s2For": {
+      "type": "input",
+      "value": "Casey Example Guardian"
+    },
+    "s2Address": {
+      "type": "textarea",
+      "value": "32 Substitute Avenue, Perth WA 6000"
+    },
+    "s3Name": {
+      "type": "input",
+      "value": "Taylor Example Substitute"
+    },
+    "s3For": {
+      "type": "input",
+      "value": "Riley Example Guardian"
+    },
+    "s3Address": {
+      "type": "textarea",
+      "value": "33 Substitute Avenue, Perth WA 6000"
+    },
+    "subCirc": {
+      "type": "textarea",
+      "value": "If a joint enduring guardian dies, resigns or is unable to act, the substitute named for that guardian is to act in that guardian's place."
+    },
+    "fn0": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn1": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn2": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn3": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn4": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn5": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn6": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn7": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fn8": {
+      "type": "checkbox",
+      "value": true
+    },
+    "fnExtra1": {
+      "type": "textarea",
+      "value": "Decide whether I may travel interstate for medical treatment."
+    },
+    "fnExtra2": {
+      "type": "textarea",
+      "value": "Arrange interpreter services for health and lifestyle meetings."
+    },
+    "actCirc": {
+      "type": "textarea",
+      "value": "Only while I am unable to make reasonable judgments about my personal matters."
+    },
+    "directions": {
+      "type": "textarea",
+      "value": "Consult my enduring guardians together before any decision about where I live."
+    },
+    "signedByOther": {
+      "type": "checkbox",
+      "value": true
+    },
+    "signerName": {
+      "type": "input",
+      "value": "Sam Example Signer"
+    },
+    "w1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "w1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "w1Occupation": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "w1OccupationOther": {
+      "type": "input",
+      "value": ""
+    },
+    "w1Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "w2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "w2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "w2Occupation": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "w2OccupationOther": {
+      "type": "input",
+      "value": ""
+    },
+    "w2Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "ahd": {
+      "type": "checkbox",
+      "value": true
+    },
+    "ea1Name": {
+      "type": "input",
+      "value": "Jordan Example Guardian"
+    },
+    "ea1Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "ea1W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "ea1W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "ea1W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "ea1W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea1W1Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "ea1W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "ea1W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "ea1W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "ea1W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea1W2Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "ea2Name": {
+      "type": "input",
+      "value": "Casey Example Guardian"
+    },
+    "ea2Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "ea2W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "ea2W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "ea2W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "ea2W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea2W1Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "ea2W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "ea2W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "ea2W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "ea2W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea2W2Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "ea3Name": {
+      "type": "input",
+      "value": "Riley Example Guardian"
+    },
+    "ea3Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    },
+    "ea3W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "ea3W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "ea3W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "ea3W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea3W1Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    },
+    "ea3W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "ea3W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "ea3W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "ea3W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "ea3W2Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    },
+    "sa1Name": {
+      "type": "input",
+      "value": "Morgan Example Substitute"
+    },
+    "sa1Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "sa1W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "sa1W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "sa1W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "sa1W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa1W1Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "sa1W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "sa1W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "sa1W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "sa1W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa1W2Date": {
+      "type": "input",
+      "value": "2026-12-19"
+    },
+    "sa2Name": {
+      "type": "input",
+      "value": "Quinn Example Substitute"
+    },
+    "sa2Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "sa2W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "sa2W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "sa2W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "sa2W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa2W1Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "sa2W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "sa2W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "sa2W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "sa2W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa2W2Date": {
+      "type": "input",
+      "value": "2026-12-20"
+    },
+    "sa3Name": {
+      "type": "input",
+      "value": "Taylor Example Substitute"
+    },
+    "sa3Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    },
+    "sa3W1Name": {
+      "type": "input",
+      "value": "Pat Example Witness"
+    },
+    "sa3W1Address": {
+      "type": "input",
+      "value": "41 Witness Street, Perth WA 6000"
+    },
+    "sa3W1Occ": {
+      "type": "select",
+      "value": "Justice of the Peace"
+    },
+    "sa3W1OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa3W1Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    },
+    "sa3W2Name": {
+      "type": "input",
+      "value": "Lee Example Witness"
+    },
+    "sa3W2Address": {
+      "type": "input",
+      "value": "42 Witness Street, Perth WA 6000"
+    },
+    "sa3W2Occ": {
+      "type": "select",
+      "value": "Doctor"
+    },
+    "sa3W2OccOther": {
+      "type": "input",
+      "value": ""
+    },
+    "sa3W2Date": {
+      "type": "input",
+      "value": "2026-12-21"
+    }
+  },
+  "radios": {
+    "guardianType": "joint",
+    "death": "survive",
+    "functionsMode": "selected"
+  },
+  "extraGuardians": [
+    3
+  ],
+  "extraSubs": [
+    3
+  ],
+  "showSub2": true
+}
