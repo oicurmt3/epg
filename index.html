@@ -66,8 +66,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 <body>
 <nav class="sticky-top-nav" aria-label="Quick links">
   <button class="secondary help-icon" type="button" id="helpOpen" aria-label="Open help" title="Help">?</button>
-  <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_375_homepage.html" target="_blank" rel="noopener noreferrer">Act ↗</a>
-  <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_1895_homepage.html" target="_blank" rel="noopener noreferrer">Regulations ↗</a>
+  <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_406_homepage.html" target="_blank" rel="noopener noreferrer">Act ↗</a>
+  <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/law_s34057.html" target="_blank" rel="noopener noreferrer">Regulations ↗</a>
   <a class="secondary linkbtn" href="https://www.wa.gov.au/organisation/department-of-justice/office-of-the-public-advocate/enduring-power-of-guardianship" target="_blank" rel="noopener noreferrer">WA Government EPG page ↗</a>
 </nav>
 <div class="wrap">
@@ -115,8 +115,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   <ul class="official-resources">
     <li><a class="kit-link" href="https://www.wa.gov.au/organisation/department-of-justice/office-of-the-public-advocate/enduring-power-of-guardianship" target="_blank" rel="noopener">WA Government – Enduring Power of Guardianship</a></li>
     <li><a class="kit-link" href="https://www.wa.gov.au/system/files/2025-08/opa-epg-guide.pdf" target="_blank" rel="noopener">A Guide to Enduring Power of Guardianship in Western Australia (PDF)</a></li>
-    <li><a class="kit-link" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_375_homepage.html" target="_blank" rel="noopener">Guardianship and Administration Act 1990 (WA)</a></li>
-    <li><a class="kit-link" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_1895_homepage.html" target="_blank" rel="noopener">Guardianship and Administration Regulations 2005 (WA)</a></li>
+    <li><a class="kit-link" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_406_homepage.html" target="_blank" rel="noopener">Guardianship and Administration Act 1990 (WA)</a></li>
+    <li><a class="kit-link" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/law_s34057.html" target="_blank" rel="noopener">Guardianship and Administration Regulations 2005 (WA)</a></li>
   </ul>
   <p><strong>Office of the Public Advocate:</strong> 1300 858 455 (advisory service); 08 9278 7300 (general enquiries); opa@justice.wa.gov.au.</p>
 </section>
@@ -167,7 +167,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   <label class="choice"><input type="checkbox" id="appointSubs"> I appoint one or more substitute enduring guardians.</label>
   <div id="subFields">
     <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">Appointee’s full name</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><input id="s1For"></div><div class="full"><label for="s1Address">Appointee’s residential address</label><textarea id="s1Address"></textarea></div></div></div>
-    <div class="sub"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div></div>
+    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">Appointee’s full name</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Appointee’s residential address</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
     <div id="extraSubs"></div>
     <button class="secondary" type="button" id="addSub" style="margin-top:12px">Add another substitute enduring guardian</button>
     <div style="margin-top:12px"><label for="subCirc">Circumstances in which the substitute enduring guardian(s) are to act</label><textarea id="subCirc" placeholder="For example: if my sole enduring guardian dies or becomes incapacitated, my substitute enduring guardian is to be my sole enduring guardian."></textarea></div>
@@ -259,7 +259,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
     <li>At least one witness must be authorised to take declarations.</li>
     <li>Appointees may sign at the same time or at different times. Different witnesses may witness each acceptance.</li>
   </ul></div>
-  <p class="muted">Printed details may be entered here. Signature lines stay blank for signing by hand. Schedule 1 includes two enduring-guardian acceptances and two substitute acceptances; unused blocks are crossed out on the PDF. Extra appointees get additional acceptance pages.</p>
+  <p class="muted">Appointee names, dates and witness details are carried over from the appointment and witness sections above. You can change any acceptance field if that appointee signs on a different date or before different witnesses. Signature lines stay blank for signing by hand. Schedule 1 includes two enduring-guardian acceptances and two substitute acceptances; unused blocks are crossed out on the PDF. Extra appointees get additional acceptance pages.</p>
   <div id="acceptanceForms"></div>
 </section>
 </form>
@@ -324,6 +324,12 @@ function radio(n){ return document.querySelector(`input[name="${n}"]:checked`)?.
 function extraIds(prefix){
   return Array.from(document.querySelectorAll(`[id^="${prefix}"][id$="Name"]`)).map(el => el.id.replace(/Name$/, "")).filter(id => /^[a-z]+\d+$/.test(id) && Number(id.replace(/\D/g,"")) > 2);
 }
+function sub2Shown(){ return !document.getElementById("sub2Block").classList.contains("hidden"); }
+function showSub2(){ document.getElementById("sub2Block").classList.remove("hidden"); }
+function hideSub2(){
+  ["s2Name","s2For","s2Address"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  document.getElementById("sub2Block").classList.add("hidden");
+}
 function personBlock(kind, n){
   const prefix = kind === "guardian" ? "g" : "s";
   const wrap = document.createElement("div");
@@ -348,8 +354,8 @@ function collectPeople(kind){
   const prefix = kind === "guardian" ? "g" : "s";
   const people = [];
   for (let i = 1; i <= 12; i++) {
-    if (!document.getElementById(prefix + i + "Name") && i > 2) continue;
-    if (i > 2 && !document.getElementById(prefix + i + "Name")) continue;
+    if (!document.getElementById(prefix + i + "Name")) continue;
+    if (prefix === "s" && i === 2 && !sub2Shown()) continue;
     const name = val(prefix + i + "Name");
     const address = val(prefix + i + "Address");
     const subFor = prefix === "s" ? val("s" + i + "For") : "";
@@ -368,6 +374,35 @@ function appointedSubs(){
 function acceptanceCard(prefix, title){
   return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">Name of appointee</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">Date</label><input id="${prefix}Date" placeholder="DD/MM/YYYY"></div><div><label for="${prefix}W1Name">Authorised witness – full name</label><input id="${prefix}W1Name"></div><div><label for="${prefix}W1Address">Authorised witness – address</label><input id="${prefix}W1Address"></div><div><label for="${prefix}W1Occ">Occupation of authorised witness</label><input id="${prefix}W1Occ"></div><div><label for="${prefix}W1Date">Authorised witness – date</label><input id="${prefix}W1Date" placeholder="DD/MM/YYYY"></div><div><label for="${prefix}W2Name">Other witness – full name</label><input id="${prefix}W2Name"></div><div><label for="${prefix}W2Address">Other witness – address</label><input id="${prefix}W2Address"></div><div><label for="${prefix}W2Date">Other witness – date</label><input id="${prefix}W2Date" placeholder="DD/MM/YYYY"></div></div></div>`;
 }
+const carriedAccept = {};
+function appointorDate(){
+  const day = val("day"), month = val("month"), year = val("year");
+  if (!day || !month || !year) return "";
+  const months = { january:"01", february:"02", march:"03", april:"04", may:"05", june:"06", july:"07", august:"08", september:"09", october:"10", november:"11", december:"12" };
+  const mm = months[month.toLowerCase()] || (/^\d{1,2}$/.test(month) ? month.padStart(2, "0") : "");
+  const dd = /^\d{1,2}$/.test(day) ? day.padStart(2, "0") : "";
+  if (!dd || !mm || !/^\d{4}$/.test(year)) return "";
+  return dd + "/" + mm + "/" + year;
+}
+function carryAcceptance(id, source){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const incoming = source || "";
+  const previous = carriedAccept[id];
+  if (!el.value || (previous !== undefined && el.value === previous)) el.value = incoming;
+  carriedAccept[id] = incoming;
+}
+function carryAcceptanceBlock(prefix, name){
+  carryAcceptance(prefix + "Name", name);
+  carryAcceptance(prefix + "Date", val("w1Date") || val("w2Date") || appointorDate());
+  carryAcceptance(prefix + "W1Name", val("w1Name"));
+  carryAcceptance(prefix + "W1Address", val("w1Address"));
+  carryAcceptance(prefix + "W1Occ", val("w1Occupation"));
+  carryAcceptance(prefix + "W1Date", val("w1Date"));
+  carryAcceptance(prefix + "W2Name", val("w2Name"));
+  carryAcceptance(prefix + "W2Address", val("w2Address"));
+  carryAcceptance(prefix + "W2Date", val("w2Date"));
+}
 function renderAcceptances(){
   const box = document.getElementById("acceptanceForms");
   const saved = {};
@@ -377,12 +412,16 @@ function renderAcceptances(){
   let html = "";
   const gCount = Math.max(2, guardians.length);
   for (let i = 1; i <= gCount; i++) html += acceptanceCard("ea" + i, "Acceptance of appointment as enduring guardian " + i);
-  const sCount = Math.max(2, subs.length);
+  const sCount = checked("appointSubs") ? Math.max(1, subs.length) : 0;
   for (let i = 1; i <= sCount; i++) html += acceptanceCard("sa" + i, "Acceptance of appointment as substitute enduring guardian " + i);
   box.innerHTML = html;
   Object.entries(saved).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
-  guardians.forEach((g, idx) => { const el = document.getElementById("ea" + (idx + 1) + "Name"); if (el && !el.value) el.value = g.name; });
-  subs.forEach((s, idx) => { const el = document.getElementById("sa" + (idx + 1) + "Name"); if (el && !el.value) el.value = s.name; });
+  const sole = radio("guardianType") !== "joint";
+  guardians.forEach((g, idx) => carryAcceptanceBlock("ea" + (idx + 1), g.name));
+  if (!sole) {
+    for (let i = guardians.length + 1; i <= gCount; i++) carryAcceptanceBlock("ea" + i, "");
+  }
+  subs.forEach((s, idx) => carryAcceptanceBlock("sa" + (idx + 1), s.name));
 }
 function sync(){
   const joint = radio("guardianType") === "joint";
@@ -400,11 +439,29 @@ document.getElementById("addGuardian").addEventListener("click", () => {
   renderAcceptances();
 });
 document.getElementById("addSub").addEventListener("click", () => {
+  if (!sub2Shown()) { showSub2(); renderAcceptances(); return; }
   const n = nextNumber("sub");
   document.getElementById("extraSubs").appendChild(personBlock("sub", n));
   renderAcceptances();
 });
-["g1Name","g2Name","s1Name","s2Name"].forEach(id => document.getElementById(id).addEventListener("input", renderAcceptances));
+document.getElementById("removeSub2").addEventListener("click", () => {
+  const extras = extraIds("s").map(id => Number(id.slice(1))).sort((a, b) => a - b);
+  if (!extras.length) { hideSub2(); renderAcceptances(); return; }
+  const remaining = extras.map(n => ({ name: val("s" + n + "Name"), subFor: val("s" + n + "For"), address: val("s" + n + "Address") }));
+  document.getElementById("s2Name").value = remaining[0].name;
+  document.getElementById("s2For").value = remaining[0].subFor;
+  document.getElementById("s2Address").value = remaining[0].address;
+  document.getElementById("extraSubs").innerHTML = "";
+  remaining.slice(1).forEach((person, idx) => {
+    const n = 3 + idx;
+    document.getElementById("extraSubs").appendChild(personBlock("sub", n));
+    document.getElementById("s" + n + "Name").value = person.name;
+    document.getElementById("s" + n + "For").value = person.subFor;
+    document.getElementById("s" + n + "Address").value = person.address;
+  });
+  renderAcceptances();
+});
+["g1Name","g2Name","s1Name","s2Name","day","month","year","w1Name","w1Address","w1Occupation","w1Date","w2Name","w2Address","w2Date"].forEach(id => document.getElementById(id).addEventListener("input", renderAcceptances));
 
 function parseDob(s){
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
@@ -727,6 +784,7 @@ function collectFormData(){
   });
   data.extraGuardians = extraIds("g").map(id => Number(id.slice(1)));
   data.extraSubs = extraIds("s").map(id => Number(id.slice(1)));
+  data.showSub2 = sub2Shown();
   return data;
 }
 function exportJson(){
@@ -764,7 +822,15 @@ function importJsonFile(file){
         if (el) { el.checked = true; restored++; }
       });
       if (data.version === 1 && (val("s1Name") || val("s2Name"))) document.getElementById("appointSubs").checked = true;
+      if (data.showSub2 || val("s2Name") || val("s2Address") || val("s2For") || (data.extraSubs || []).length) showSub2();
+      else hideSub2();
+      Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
       sync();
+      Object.entries(data.fields).forEach(([id, item]) => {
+        if (!/^(ea|sa)\d+/.test(id) || !item || item.value === "" || item.value == null) return;
+        const el = document.getElementById(id);
+        if (el) el.value = String(item.value);
+      });
       alert("Import complete. " + restored + " field selections restored. Review the form before generating the PDF.");
     } catch (err) { alert("Could not import this file: " + err.message); }
   };
@@ -788,6 +854,8 @@ document.getElementById("clearForm").addEventListener("click", () => {
   document.getElementById("epgForm").reset();
   document.getElementById("extraGuardians").innerHTML = "";
   document.getElementById("extraSubs").innerHTML = "";
+  hideSub2();
+  Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
   document.getElementById("reviewBox").classList.add("hidden");
   sync();
   window.scrollTo({ top:0, behavior:"smooth" });
