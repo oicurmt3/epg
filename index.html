@@ -726,224 +726,298 @@ function make(){
   if (!window.jspdf) { alert("The PDF library did not load. Check your internet connection and try again."); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4", compress:true });
-  const W = 210, H = 297, L = 18, R = 18, CONTENT = W - L - R;
+  const W = 210, H = 297, L = 16, R = 16, CONTENT = W - L - R;
   let y = 16;
-  const ink = [20, 24, 32], mute = [70, 76, 88];
+  const ink = [28, 36, 51], mute = [92, 107, 126], line = [197, 206, 217], fill = [244, 246, 249], strikeInk = [120, 128, 140], headFill = [232, 236, 242];
   function footer(pageNo, total){
-    doc.setDrawColor(160, 166, 176);
-    doc.line(L, H - 14, W - R, H - 14);
-    doc.setFont("times", "italic");
+    doc.setDrawColor(...line);
+    doc.setLineWidth(0.3);
+    doc.line(L, H - 12, W - R, H - 12);
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...mute);
-    doc.text("Enduring Power of Guardianship — Guardianship and Administration Regulations 2005 Schedule 1", L, H - 9);
-    doc.text("Page " + pageNo + " of " + total, W - R, H - 9, { align:"right" });
+    doc.text("Enduring Power of Guardianship  ·  Schedule 1", L, H - 7);
+    doc.text(pageNo + " / " + total, W - R, H - 7, { align:"right" });
   }
   function newPage(){ doc.addPage(); y = 16; }
-  function need(h){ if (y + h > H - 20) newPage(); }
-  function setBody(size, style){ doc.setFont("times", style || "normal"); doc.setFontSize(size || 11); doc.setTextColor(...ink); }
+  function need(h){ if (y + h > H - 18) newPage(); }
+  function setBody(size, style, color){
+    doc.setFont("helvetica", style || "normal");
+    doc.setFontSize(size || 10.5);
+    doc.setTextColor(...(color || ink));
+  }
   function write(text, opts = {}){
-    const size = opts.size || 11;
+    const size = opts.size || 10.5;
     const style = opts.style || "normal";
     const indent = opts.indent || 0;
-    const width = CONTENT - indent;
-    setBody(size, style);
-    const lines = doc.splitTextToSize(String(text), width);
-    const lh = opts.lh || (size * 0.42 + 1.6);
-    need(lines.length * lh + (opts.after || 2));
-    if (opts.strike) doc.setTextColor(110, 110, 110);
-    lines.forEach(line => {
-      doc.text(line, L + indent, y);
+    setBody(size, style, opts.strike ? strikeInk : (opts.mute ? mute : ink));
+    const lines = doc.splitTextToSize(String(text), CONTENT - indent);
+    const lh = opts.lh || (size * 0.42 + 1.7);
+    need(lines.length * lh + (opts.after ?? 2));
+    lines.forEach(lineText => {
+      doc.text(lineText, L + indent, y);
       if (opts.strike) {
-        const w = doc.getTextWidth(line);
-        doc.setDrawColor(90, 90, 90);
-        doc.line(L + indent, y - 1.1, L + indent + w, y - 1.1);
+        const w = doc.getTextWidth(lineText);
+        doc.setDrawColor(...strikeInk);
+        doc.setLineWidth(0.35);
+        doc.line(L + indent, y - size * 0.12, L + indent + w, y - size * 0.12);
       }
       y += lh;
     });
     y += opts.after ?? 2;
   }
-  function heading(text){ write(text, { size:13, style:"bold", after:3 }); }
-  function subhead(text){ write(text, { size:12, style:"bold", after:2 }); }
-  function caption(text){ write(text, { size:8, style:"italic", after:2.4 }); }
-  function filled(value, captionText, strike){
-    const shown = value || " ";
-    write(shown, { size:11, strike: !!strike, after:0.6 });
-    doc.setDrawColor(40, 40, 40);
-    if (!strike) doc.line(L, y - 1.6, W - R, y - 1.6);
-    caption(captionText);
+  function section(title){
+    need(34);
+    y += 1.5;
+    doc.setFillColor(...headFill);
+    doc.roundedRect(L, y - 5.2, CONTENT, 9.2, 1.6, 1.6, "F");
+    setBody(12, "bold");
+    doc.text(title, L + 3.2, y + 0.8);
+    y += 9;
   }
-  function blankSign(captionText){
-    need(12);
-    y += 7;
-    doc.setDrawColor(40, 40, 40);
-    doc.line(L, y, W - R, y);
-    y += 4;
-    caption(captionText);
+  function fieldAt(x, width, label, value, strike){
+    const shown = String(value || "").trim();
+    setBody(10.5, "normal");
+    const lines = shown ? doc.splitTextToSize(shown, width - 7) : [""];
+    const boxH = Math.max(9, lines.length * 5 + 4);
+    return { label, lines, boxH, strike: !!strike, x, width };
   }
-  function crossedBanner(){
-    write("CROSSED OUT — appointor to initial: ________", { size:9, style:"bold", after:2 });
+  function drawField(spec, top){
+    setBody(8, "normal", mute);
+    doc.text(spec.label, spec.x, top);
+    const boxTop = top + 3.6;
+    doc.setDrawColor(...line);
+    doc.setFillColor(...(spec.strike ? [236, 238, 241] : fill));
+    doc.setLineWidth(0.3);
+    doc.roundedRect(spec.x, boxTop, spec.width, spec.boxH, 1.4, 1.4, "FD");
+    setBody(10.5, "normal", spec.strike ? strikeInk : ink);
+    let ty = boxTop + 5.6;
+    spec.lines.forEach(lineText => {
+      if (lineText) doc.text(lineText, spec.x + 3.2, ty);
+      if (spec.strike && lineText) {
+        const w = Math.min(doc.getTextWidth(lineText), spec.width - 7);
+        doc.setDrawColor(...strikeInk);
+        doc.line(spec.x + 3.2, ty - 1.35, spec.x + 3.2 + w, ty - 1.35);
+      }
+      ty += 5;
+    });
+    return boxTop + spec.boxH;
   }
-  function orLine(){ write("OR", { size:11, style:"bold", after:3 }); }
+  function field(label, value, strike){
+    const spec = fieldAt(L, CONTENT, label, value, strike);
+    need(3.6 + spec.boxH + 3.2);
+    y = drawField(spec, y) + 3.2;
+  }
+  function fieldPair(left, right){
+    const gap = 4;
+    const col = (CONTENT - gap) / 2;
+    const a = fieldAt(L, col, left.label, left.value, left.strike);
+    const b = fieldAt(L + col + gap, col, right.label, right.value, right.strike);
+    const boxH = Math.max(a.boxH, b.boxH);
+    a.boxH = boxH;
+    b.boxH = boxH;
+    need(3.6 + boxH + 3.2);
+    const top = y;
+    drawField(a, top);
+    y = drawField(b, top) + 3.2;
+  }
+  function signBox(label){
+    need(24);
+    setBody(8, "normal", mute);
+    doc.text(label, L, y);
+    y += 3.6;
+    doc.setDrawColor(...line);
+    doc.setFillColor(255, 255, 255);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(L, y, CONTENT, 16, 1.4, 1.4, "S");
+    setBody(8, "italic", mute);
+    doc.text("Sign by hand", L + 3.2, y + 9.5);
+    y += 19.4;
+  }
+  function crossedNote(){
+    write("Crossed out. Appointor to initial: __________", { size:8, style:"bold", mute:true, after:2 });
+  }
+  function orLine(){
+    need(8);
+    setBody(10, "bold", mute);
+    doc.text("OR", W / 2, y, { align:"center" });
+    y += 6.5;
+  }
 
-  heading("Enduring Power of Guardianship");
-  write("This enduring power of guardianship is made under the Guardianship and Administration Act 1990 Part 9A on", { after:3 });
-  write("the " + (val("day") || "................") + " day of " + (val("month") || "........................") + " " + (val("year") || "20.........."), { after:3 });
-  filled(val("apName"), "(appointor’s full name)");
-  filled(val("apAddress"), "(appointor’s residential address)");
-  filled(val("dob"), "(appointor’s date of birth)");
-  write("This enduring power of guardianship has effect, subject to its terms, at any time I am unable to make reasonable judgments in respect of matters relating to my person.", { after:4 });
+  setBody(16, "bold");
+  doc.text("Enduring Power of Guardianship", L, y);
+  y += 7;
+  write("This enduring power of guardianship is made under the Guardianship and Administration Act 1990 Part 9A.", { mute:true, after:3 });
 
-  subhead("1. Appointment of enduring guardian(s)");
+  section("Appointor");
+  write("This enduring power of guardianship is made on the " + (val("day") || "................") + " day of " + (val("month") || "........................") + " " + (val("year") || "20..........") + ".", { after:2.5 });
+  field("Date the enduring power of guardianship is made", [val("day"), val("month"), val("year")].filter(Boolean).join(" "));
+  field("Appointor’s full name", val("apName"));
+  field("Appointor’s residential address", val("apAddress"));
+  field("Appointor’s date of birth", val("dob"));
+  write("This enduring power of guardianship has effect, subject to its terms, at any time I am unable to make reasonable judgments in respect of matters relating to my person.", { after:3 });
+
+  section("1. Appointment of enduring guardian(s)");
   const sole = radio("guardianType") !== "joint";
   const guardians = appointedGuardians();
-  write("1A. Sole enduring guardian", { style:"bold", after:2 });
-  if (!sole) crossedBanner();
-  write("I appoint", { strike: !sole, after:1 });
-  filled(sole ? val("g1Name") : "", "(appointee’s full name)", !sole);
-  write("of", { strike: !sole, after:1 });
-  filled(sole ? val("g1Address") : "", "(appointee’s residential address)", !sole);
-  write("to be my enduring guardian.", { strike: !sole, after:3 });
+  need(28);
+  write("1A. Sole enduring guardian", { size:11, style:"bold", strike: !sole, after:1.5 });
+  if (!sole) {
+    crossedNote();
+    write("I appoint ____________________ of ____________________ to be my enduring guardian.", { strike:true, after:2 });
+  } else {
+    write("I appoint", { after:1.5 });
+    field("Appointee’s full name", val("g1Name"));
+    field("Appointee’s residential address", val("g1Address"));
+    write("to be my enduring guardian.", { after:2 });
+  }
   orLine();
-  write("1B. Joint enduring guardians", { style:"bold", after:2 });
-  if (sole) crossedBanner();
-  write("I appoint", { strike: sole, after:1 });
-  filled(sole ? "" : (guardians[0]?.name || ""), "(appointee’s full name)", sole);
-  write("of", { strike: sole, after:1 });
-  filled(sole ? "" : (guardians[0]?.address || ""), "(appointee’s residential address)", sole);
-  write("and", { strike: sole, after:1 });
-  filled(sole ? "" : (guardians[1]?.name || ""), "(appointee’s full name)", sole);
-  write("of", { strike: sole, after:1 });
-  filled(sole ? "" : (guardians[1]?.address || ""), "(appointee’s residential address)", sole);
-  write("to be my joint enduring guardians.", { strike: sole, after:4 });
-  if (!sole && guardians.length > 2) {
-    write("Attachment: additional joint enduring guardians", { style:"bold", after:2 });
-    guardians.slice(2).forEach((g, i) => {
-      write("Additional joint enduring guardian " + (i + 3), { style:"bold", after:1 });
-      filled(g.name, "(appointee’s full name)");
-      write("of", { after:1 });
-      filled(g.address, "(appointee’s residential address)");
-    });
+  write("1B. Joint enduring guardians", { size:11, style:"bold", strike: sole, after:1.5 });
+  if (sole) {
+    crossedNote();
+    write("I appoint the joint enduring guardians named in this section.", { strike:true, after:2 });
+  } else {
+    write("I appoint", { after:1.5 });
+    fieldPair({ label:"Guardian 1 full name", value: guardians[0]?.name || "" }, { label:"Guardian 2 full name", value: guardians[1]?.name || "" });
+    field("Guardian 1 residential address", guardians[0]?.address || "");
+    field("Guardian 2 residential address", guardians[1]?.address || "");
+    write("to be my joint enduring guardians.", { after:2 });
+    if (guardians.length > 2) {
+      need(54);
+      write("Additional joint enduring guardians", { size:11, style:"bold", after:1.5 });
+      guardians.slice(2).forEach((g, i) => {
+        need(42);
+        write("Joint enduring guardian " + (i + 3), { style:"bold", after:1.2 });
+        field("Appointee’s full name", g.name);
+        field("Appointee’s residential address", g.address);
+      });
+    }
   }
 
-  subhead("2. Appointment of substitute enduring guardian(s)");
+  section("2. Appointment of substitute enduring guardian(s)");
   const subs = appointedSubs().filter(p => p.name);
   const useSubs = checked("appointSubs") && subs.length;
-  if (!useSubs) crossedBanner();
-  const printedSubs = [subs[0] || {name:"", address:"", subFor:""}, subs[1] || {name:"", address:"", subFor:""}];
-  printedSubs.forEach(s => {
-    write("I appoint", { strike: !useSubs, after:1 });
-    filled(useSubs ? s.name : "", "(appointee’s full name)", !useSubs);
-    write("of", { strike: !useSubs, after:1 });
-    filled(useSubs ? s.address : "", "(appointee’s residential address)", !useSubs);
-    write("to be my substitute enduring guardian in substitution of", { strike: !useSubs, after:1 });
-    filled(useSubs ? s.subFor : "", "(enduring guardian’s name)", !useSubs);
-  });
-  write("My substitute enduring guardian(s) is (are) to be my enduring guardian(s) in the following circumstances:", { strike: !useSubs, after:1 });
-  filled(useSubs ? val("subCirc") : "", "", !useSubs);
-  if (useSubs && subs.length > 2) {
-    write("Attachment: additional substitute enduring guardians", { style:"bold", after:2 });
-    subs.slice(2).forEach((s, i) => {
-      write("Additional substitute enduring guardian " + (i + 3), { style:"bold", after:1 });
-      filled(s.name, "(appointee’s full name)");
-      write("of", { after:1 });
-      filled(s.address, "(appointee’s residential address)");
-      write("to be my substitute enduring guardian in substitution of", { after:1 });
-      filled(s.subFor, "(enduring guardian’s name)");
+  if (!useSubs) {
+    crossedNote();
+    write("No substitute enduring guardian is appointed.", { strike:true, after:2 });
+  } else {
+    subs.forEach((s, idx) => {
+      need(48);
+      write("Substitute enduring guardian " + (idx + 1), { size:11, style:"bold", after:1.2 });
+      write("I appoint", { after:1.2 });
+      fieldPair({ label:"Appointee’s full name", value:s.name }, { label:"In substitution of", value:s.subFor });
+      field("Appointee’s residential address", s.address);
+      write("to be my substitute enduring guardian in substitution of " + s.subFor + ".", { after:2 });
     });
+    field("Circumstances in which the substitute enduring guardian(s) are to act", val("subCirc"));
   }
 
-  subhead("3. Death of joint enduring guardian");
+  section("3. Death of joint enduring guardian");
   const keep3A = !sole && radio("death") === "survive";
   const keep3B = !sole && radio("death") === "notSurvive";
-  write("3A. Surviving joint enduring guardians to act", { style:"bold", after:2 });
-  if (!keep3A) crossedBanner();
-  write("If one or more of my joint enduring guardians die, I want the surviving enduring guardian(s) to act.", { strike: !keep3A, after:3 });
+  need(24);
+  write("3A. Surviving joint enduring guardians to act", { size:11, style:"bold", strike: !keep3A, after:1.2 });
+  if (!keep3A) crossedNote();
+  write("If one or more of my joint enduring guardians die, I want the surviving enduring guardian(s) to act.", { strike: !keep3A, after:2 });
   orLine();
-  write("3B. Surviving joint enduring guardians not to act", { style:"bold", after:2 });
-  if (!keep3B) crossedBanner();
-  write("If one or more of my joint enduring guardians die, I do not want the surviving enduring guardian(s) to act.", { strike: !keep3B, after:4 });
+  need(24);
+  write("3B. Surviving joint enduring guardians not to act", { size:11, style:"bold", strike: !keep3B, after:1.2 });
+  if (!keep3B) crossedNote();
+  write("If one or more of my joint enduring guardians die, I do not want the surviving enduring guardian(s) to act.", { strike: !keep3B, after:2 });
 
-  subhead("4. Functions of enduring guardian(s)");
+  section("4. Functions of enduring guardian(s)");
   const allFns = radio("functionsMode") !== "selected";
-  write("4A. All functions authorised", { style:"bold", after:2 });
-  if (!allFns) crossedBanner();
-  write("I authorise my enduring guardian(s) to perform in relation to me all of the functions of an enduring guardian, including making all decisions about my health care and lifestyle.", { strike: !allFns, after:3 });
+  need(28);
+  write("4A. All functions authorised", { size:11, style:"bold", strike: !allFns, after:1.2 });
+  if (!allFns) crossedNote();
+  write("I authorise my enduring guardian(s) to perform in relation to me all of the functions of an enduring guardian, including making all decisions about my health care and lifestyle.", { strike: !allFns, after:2 });
   orLine();
-  write("4B. Only specified functions authorised", { style:"bold", after:2 });
-  if (allFns) crossedBanner();
-  write("I authorise my enduring guardian(s) to perform in relation to me only the following functions —", { strike: allFns, after:2 });
+  need(22);
+  write("4B. Only specified functions authorised", { size:11, style:"bold", strike: allFns, after:1.2 });
+  if (allFns) crossedNote();
+  write("I authorise my enduring guardian(s) to perform in relation to me only the following functions —", { strike: allFns, after:1.5 });
   FUNCTIONS.forEach((t, i) => {
     const keep = !allFns && checked("fn" + i);
-    if (!allFns && !keep) crossedBanner();
-    write("(" + String.fromCharCode(97 + i) + ") " + t + (i === 3 ? " 12" : ""), { strike: allFns || !keep, after:1.6 });
+    write("(" + String.fromCharCode(97 + i) + ") " + t, { strike: allFns || !keep, after:1.2 });
   });
   [["j", val("fnExtra1")], ["k", val("fnExtra2")]].forEach(([letter, extra]) => {
     const keep = !allFns && extra;
-    if (!allFns && !keep) crossedBanner();
-    write("(" + letter + ")", { strike: allFns || !keep, after:1 });
-    filled(keep ? extra : "", "", allFns || !keep);
+    if (keep) field("Additional function (" + letter + ")", extra);
+    else write("(" + letter + ") ________________________________", { strike:true, after:1.2 });
   });
 
-  subhead("5. Circumstances in which enduring guardian(s) may act");
+  section("5. Circumstances in which enduring guardian(s) may act");
   const limitCirc = !!val("actCirc");
-  if (!limitCirc) crossedBanner();
-  write("My enduring guardian(s) may act only in the following circumstances:", { strike: !limitCirc, after:1 });
-  filled(limitCirc ? val("actCirc") : "", "", !limitCirc);
+  if (!limitCirc) crossedNote();
+  write("My enduring guardian(s) may act only in the following circumstances:", { strike: !limitCirc, after:1.5 });
+  if (limitCirc) field("Circumstances", val("actCirc"));
 
-  subhead("6. Directions about how enduring guardian(s) to perform functions");
+  need(36);
+  section("6. Directions about how enduring guardian(s) are to perform functions");
   const hasDir = !!val("directions");
-  if (!hasDir) crossedBanner();
-  write("My enduring guardian(s) is (are) to perform his/her (their) functions in accordance with the following directions:", { strike: !hasDir, after:1 });
-  filled(hasDir ? val("directions") : "", "", !hasDir);
+  if (!hasDir) crossedNote();
+  write("My enduring guardian(s) is (are) to perform his/her (their) functions in accordance with the following directions:", { strike: !hasDir, after:1.5 });
+  if (hasDir) field("Directions", val("directions"));
 
-  write("Signed by:", { style:"bold", after:1 });
-  blankSign("(appointor’s signature)");
+  need(72);
+  section("Appointor signing and witnesses");
+  write("Signed by:", { style:"bold", after:1.2 });
+  signBox(checked("signedByOther") ? "Appointor’s signature, if signing personally" : "Appointor’s signature");
   if (checked("signedByOther")) {
-    write("Signed in the presence of, and at the direction of, the appointor by:", { after:1 });
-    filled(val("signerName"), "(full name of person signing at the appointor’s direction)");
-    blankSign("(signature of person signing at the appointor’s direction)");
+    write("Signed in the presence of, and at the direction of, the appointor by:", { after:1.2 });
+    field("Full name of person signing at the appointor’s direction", val("signerName"));
+    signBox("Signature of person signing at the appointor’s direction");
   }
-  write("Witnessed by a person authorised to witness statutory declarations:", { style:"bold", after:1 });
-  blankSign("(authorised witness’s signature)");
-  filled(val("w1Name"), "(authorised witness’s full name)");
-  filled(val("w1Address"), "(authorised witness’s address)");
-  filled(val("w1Occupation"), "(occupation of authorised witness)");
-  filled(val("w1Date"), "(date)");
-  write("and by another person:", { style:"bold", after:1 });
-  blankSign("(other witness’s signature)");
-  filled(val("w2Name"), "(other witness’s full name)");
-  filled(val("w2Address"), "(other witness’s address)");
-  filled(val("w2Date"), "(date)");
+  need(78);
+  write("Witness 1 — authorised to witness statutory declarations", { style:"bold", after:1.2 });
+  signBox("Witness 1 signature");
+  fieldPair({ label:"Full name", value: val("w1Name") }, { label:"Date", value: val("w1Date") });
+  field("Address", val("w1Address"));
+  field("Occupation", val("w1Occupation"));
+  need(78);
+  write("Witness 2", { style:"bold", after:1.2 });
+  signBox("Witness 2 signature");
+  fieldPair({ label:"Full name", value: val("w2Name") }, { label:"Date", value: val("w2Date") });
+  field("Address", val("w2Address"));
+  field("Occupation", val("w2Occupation"));
 
-  write("Optional statement about advance health directive", { style:"bold", size:12, after:2 });
-  need(10);
-  doc.setDrawColor(40,40,40);
-  doc.rect(L, y - 3.4, 4, 4);
-  if (checked("ahd")) { setBody(12, "bold"); doc.text("X", L + 0.7, y); }
-  setBody(11, "normal");
+  need(28);
+  section("Optional statement about advance health directive");
+  need(12);
+  doc.setDrawColor(...line);
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(L, y - 3.6, 4.4, 4.4, 0.6, 0.6, "S");
+  if (checked("ahd")) { setBody(11, "bold"); doc.text("X", L + 0.8, y - 0.2); }
+  setBody(10.5, "normal");
   doc.text("I have made an advance health directive", L + 7, y);
   y += 8;
 
   function acceptanceBlock(prefix, kind, used, fallbackName){
-    write("Acceptance of appointment as " + kind, { style:"bold", size:12, after:2 });
-    if (!used) crossedBanner();
-    write("I,", { strike: !used, after:1 });
-    filled(used ? (val(prefix + "Name") || fallbackName || "") : "", "(name of appointee)", !used);
-    write(kind === "substitute enduring guardian" ? "accept the appointment as a substitute enduring guardian." : "accept the appointment as an enduring guardian.", { strike: !used, after:2 });
-    write("Signed by:", { strike: !used, style:"bold", after:1 });
-    if (used) blankSign("(appointee’s signature)"); else { write(" ", { strike:true, after:1 }); caption("(appointee’s signature)"); }
-    filled(used ? val(prefix + "Date") : "", "(date)", !used);
-    write("Witnessed by a person authorised to witness statutory declarations:", { strike: !used, style:"bold", after:1 });
-    if (used) blankSign("(authorised witness’s signature)"); else caption("(authorised witness’s signature)");
-    filled(used ? val(prefix + "W1Name") : "", "(authorised witness’s full name)", !used);
-    filled(used ? val(prefix + "W1Address") : "", "(authorised witness’s address)", !used);
-    filled(used ? val(prefix + "W1Occ") : "", "(occupation of authorised witness)", !used);
-    filled(used ? val(prefix + "W1Date") : "", "(date)", !used);
-    write("and by another person:", { strike: !used, style:"bold", after:1 });
-    if (used) blankSign("(other witness’s signature)"); else caption("(other witness’s signature)");
-    filled(used ? val(prefix + "W2Name") : "", "(other witness’s full name)", !used);
-    filled(used ? val(prefix + "W2Address") : "", "(other witness’s address)", !used);
-    filled(used ? val(prefix + "W2Date") : "", "(date)", !used);
+    if (used) newPage();
+    else need(42);
+    section("Acceptance of appointment as " + kind);
+    if (!used) {
+      crossedNote();
+      write("This acceptance is not used.", { strike:true, after:2 });
+      return;
+    }
+    write("I,", { after:1.2 });
+    fieldPair({ label:"Name of appointee", value: val(prefix + "Name") || fallbackName || "" }, { label:"Date", value: val(prefix + "Date") });
+    write(kind === "substitute enduring guardian" ? "accept the appointment as a substitute enduring guardian." : "accept the appointment as an enduring guardian.", { after:2 });
+    write("Signed by:", { style:"bold", after:1.2 });
+    signBox("Appointee’s signature");
+    need(78);
+    write("Witness 1 — authorised to witness statutory declarations", { style:"bold", after:1.2 });
+    signBox("Witness 1 signature");
+    fieldPair({ label:"Full name", value: val(prefix + "W1Name") }, { label:"Date", value: val(prefix + "W1Date") });
+    field("Address", val(prefix + "W1Address"));
+    field("Occupation", val(prefix + "W1Occ"));
+    need(78);
+    write("Witness 2", { style:"bold", after:1.2 });
+    signBox("Witness 2 signature");
+    fieldPair({ label:"Full name", value: val(prefix + "W2Name") }, { label:"Date", value: val(prefix + "W2Date") });
+    field("Address", val(prefix + "W2Address"));
+    field("Occupation", val(prefix + "W2Occ"));
   }
   const gUsed = appointedGuardians();
   acceptanceBlock("ea1", "enduring guardian", true, gUsed[0]?.name);
@@ -956,8 +1030,9 @@ function make(){
   acceptanceBlock("sa2", "substitute enduring guardian", sUsed.length >= 2, sUsed[1]?.name);
   if (sUsed.length > 2) sUsed.slice(2).forEach((s, i) => acceptanceBlock("sa" + (i + 3), "substitute enduring guardian", true, s.name));
 
-  write("________________________________", { after:2 });
-  FOOTNOTES.forEach(t => write(t, { size:8, after:0.8 }));
+  newPage();
+  section("Footnotes");
+  FOOTNOTES.forEach(t => write(t, { size:8, mute:true, after:0.7 }));
 
   const total = doc.getNumberOfPages();
   for (let p = 1; p <= total; p++) { doc.setPage(p); footer(p, total); }
