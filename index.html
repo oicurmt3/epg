@@ -18,6 +18,8 @@ p{color:var(--muted);margin:6px 0 12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.date-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.7fr) minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:end}
+.date-note{margin:6px 0 0}
 .full{grid-column:1/-1}
 label{display:block;font-size:13px;color:#c5d0e0;margin:0 0 5px}
 input,textarea,select{width:100%;background:#0f1929;border:1px solid #43536d;border-radius:8px;padding:10px 11px;color:var(--text);font:inherit;min-width:0}
@@ -63,7 +65,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 .official-resources li{margin:12px 0}
 .official-resources a{display:inline-block;margin-bottom:2px}
 .help-warning{background:#332a23;border:1px solid #79624c;border-radius:9px;padding:12px;color:#ffe0b9!important}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.grid3{grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr) minmax(0,.88fr);gap:8px}.grid3 select{padding-left:8px;padding-right:4px;font-size:14px}.wrap{padding:16px 12px 45px}.card{padding:14px}.actions button{flex:1}}
+@media(max-width:650px){.grid,.grid3{grid-template-columns:1fr}.date-row{grid-template-columns:minmax(0,1.55fr) minmax(0,.62fr) minmax(0,1.2fr) minmax(0,.78fr);gap:6px}.date-row label{font-size:12px}.date-row input,.date-row select{padding-left:6px;padding-right:4px;font-size:13px}.wrap{padding:16px 12px 45px}.card{padding:14px}.actions button{flex:1}}
 @media(max-width:480px){.sticky-top-nav{justify-content:center;gap:6px;padding:6px}.sticky-top-nav a,.sticky-top-nav button{font-size:11px;padding:7px 9px}}
 </style>
 </head>
@@ -130,14 +132,13 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 <section class="card">
   <h2>Appointor</h2>
   <div class="notes"><p>To make an enduring power of guardianship, you must be 18 years of age or older and have full legal capacity. A person who makes an enduring power of guardianship is called “the appointor”.</p></div>
-  <div class="grid">
-    <div class="full"><label for="madeOn">Date the enduring power of guardianship is made</label><input type="date" id="madeOn"><p class="small">Choosing a date fills the day, month and year used on the form.</p></div>
-  </div>
-  <div class="grid3">
+  <div class="date-row">
+    <div><label for="madeOn">Date the enduring power of guardianship is made</label><input type="date" id="madeOn"></div>
     <div><label for="day">Day</label><select id="day"><option value="">Day</option></select></div>
     <div><label for="month">Month</label><select id="month"><option value="">Month</option></select></div>
     <div><label for="year">Year</label><select id="year"><option value="">Year</option></select></div>
   </div>
+  <p class="small date-note">Choosing a date fills the day, month and year used on the form.</p>
   <div class="grid" style="margin-top:12px">
     <div class="full"><label for="apName">Appointor’s full name</label><input id="apName" autocomplete="name"></div>
     <div class="full"><label for="apAddress">Appointor’s residential address</label><textarea id="apAddress" rows="2" autocomplete="street-address"></textarea></div>
