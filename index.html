@@ -719,13 +719,39 @@ function showReview(result){
   box.innerHTML = `<strong>${result.errors.length ? "The form cannot be generated until these matters are fixed." : "Ready to generate the Schedule 1 form."}</strong><ul>${items}</ul>`;
 }
 
-function make(){
+let signFontPromise = null;
+function loadSignFont(){
+  if (!signFontPromise) {
+    signFontPromise = fetch("DejaVuSans.ttf").then(res => {
+      if (!res.ok) throw new Error("font");
+      return res.arrayBuffer();
+    }).then(buf => {
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }).catch(err => {
+      signFontPromise = null;
+      throw err;
+    });
+  }
+  return signFontPromise;
+}
+async function make(){
   const result = reviewForm();
   showReview(result);
   if (result.errors.length) { document.getElementById("reviewBox").scrollIntoView({behavior:"smooth", block:"center"}); return; }
   if (!window.jspdf) { alert("The PDF library did not load. Check your internet connection and try again."); return; }
+  let signFont;
+  try { signFont = await loadSignFont(); }
+  catch { alert("The signature symbol font did not load. Try again."); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4", compress:true });
+  doc.addFileToVFS("DejaVuSans.ttf", signFont);
+  doc.addFont("DejaVuSans.ttf", "DejaVuSans", "normal");
   const W = 210, H = 297, L = 16, R = 16, CONTENT = W - L - R;
   let y = 16;
   const ink = [28, 36, 51], mute = [92, 107, 126], line = [197, 206, 217], fill = [244, 246, 249], strikeInk = [120, 128, 140], headFill = [232, 236, 242];
@@ -767,8 +793,8 @@ function make(){
     y += opts.after ?? 2;
   }
   function section(title){
-    need(34);
-    y += 1.5;
+    need(42);
+    y += y > 20 ? 6 : 2;
     doc.setFillColor(...headFill);
     doc.roundedRect(L, y - 5.2, CONTENT, 9.2, 1.6, 1.6, "F");
     setBody(12, "bold");
@@ -830,8 +856,10 @@ function make(){
     doc.setFillColor(255, 255, 255);
     doc.setLineWidth(0.35);
     doc.roundedRect(L, y, CONTENT, 16, 1.4, 1.4, "S");
-    setBody(8, "italic", mute);
-    doc.text("Sign by hand", L + 3.2, y + 9.5);
+    doc.setFont("DejaVuSans", "normal");
+    doc.setFontSize(15);
+    doc.setTextColor(...mute);
+    doc.text("✍", L + 4.2, y + 10.6);
     y += 19.4;
   }
   function crossedNote(){
@@ -1145,6 +1173,7 @@ document.getElementById("clearForm").addEventListener("click", () => {
 fillMadeOnSelects();
 fillOccupationSelect(document.getElementById("w1Occupation"));
 fillOccupationSelect(document.getElementById("w2Occupation"));
+loadSignFont();
 sync();
 </script>
 </body>
