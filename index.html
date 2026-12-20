@@ -62,9 +62,11 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 .header-actions{display:flex;gap:9px;align-items:center;margin-top:12px}
 .linkbtn{display:inline-flex;align-items:center;text-decoration:none}
 .help-icon{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;font-weight:700}
-.sticky-top-nav{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:7px 12px;margin:0 0 14px;background:#101827f2;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.sticky-top-nav{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:7px 12px;margin:0 0 14px;background:#101827f2;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
 .sticky-top-nav a,.sticky-top-nav button{font-size:12px;padding:7px 11px;border-radius:7px;white-space:nowrap;min-height:32px}
 .sticky-top-nav .help-icon{width:32px;height:32px;font-size:16px;padding:0}
+.autosave-toggle{display:flex;align-items:center;gap:7px;margin-right:auto;color:var(--text);font-size:12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.autosave-toggle input{width:auto;min-height:0;margin:0;accent-color:var(--accent2)}
 .help-panel{position:fixed;z-index:1002;top:4vh;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 18px 60px #0009}
 .help-panel h2{margin:0}
 .help-panel h3{font-size:15px;margin:20px 0 6px;color:#e4e8f5}
@@ -79,11 +81,12 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 .official-resources a{display:inline-block;margin-bottom:2px}
 .help-warning{background:#332a23;border:1px solid #79624c;border-radius:9px;padding:12px;color:#ffe0b9!important}
 @media(max-width:650px){.grid,.grid3{grid-template-columns:1fr}.date-row{grid-template-columns:minmax(0,1.55fr) minmax(0,.62fr) minmax(0,1.2fr) minmax(0,.78fr);gap:6px}.date-row label{font-size:12px}.date-row input,.date-row select{padding-left:6px;padding-right:4px;font-size:13px}.wrap{padding:16px 12px 45px}.card{padding:14px}.actions button{flex:1}}
-@media(max-width:480px){.sticky-top-nav{justify-content:center;gap:6px;padding:6px}.sticky-top-nav a,.sticky-top-nav button{font-size:11px;padding:7px 9px}}
+@media(max-width:480px){.sticky-top-nav{justify-content:center;gap:6px;padding:6px}.sticky-top-nav a,.sticky-top-nav button{font-size:11px;padding:7px 9px}.autosave-toggle{margin-right:0;width:100%;justify-content:center;min-height:44px;font-size:13px}}
 </style>
 </head>
 <body>
 <nav class="sticky-top-nav" aria-label="Quick links">
+  <label class="autosave-toggle" for="autosaveToggle"><input type="checkbox" id="autosaveToggle" checked> Autosave to browser</label>
   <button class="secondary help-icon" type="button" id="helpOpen" aria-label="Open help" title="Help">?</button>
   <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/main_mrtitle_406_homepage.html" target="_blank" rel="noopener noreferrer">Act ↗</a>
   <a class="secondary linkbtn" href="https://www.legislation.wa.gov.au/legislation/statutes.nsf/law_s34057.html" target="_blank" rel="noopener noreferrer">Regulations ↗</a>
@@ -1197,16 +1200,26 @@ function applyFormData(data){
   return restored;
 }
 const SAVE_KEY = "epg-form-autosave";
+const PREF_KEY = "epg-autosave-enabled";
 let saveTimer = 0;
 let restoringForm = false;
 let autosaveArmed = false;
+function autosaveEnabled(){
+  return document.getElementById("autosaveToggle").checked;
+}
+function readAutosavePref(){
+  try { return localStorage.getItem(PREF_KEY) !== "0"; } catch (err) { return true; }
+}
+function writeAutosavePref(on){
+  try { localStorage.setItem(PREF_KEY, on ? "1" : "0"); } catch (err) {}
+}
 function setSaveStatus(text){
   const el = document.getElementById("saveStatus");
   el.hidden = !text;
   el.textContent = text || "";
 }
 function saveAutosave(){
-  if (restoringForm || !autosaveArmed) return;
+  if (restoringForm || !autosaveArmed || !autosaveEnabled()) return;
   clearTimeout(saveTimer);
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(collectFormData()));
@@ -1216,7 +1229,7 @@ function saveAutosave(){
   }
 }
 function scheduleAutosave(){
-  if (restoringForm) return;
+  if (restoringForm || !autosaveEnabled()) return;
   autosaveArmed = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveAutosave, 350);
@@ -1225,9 +1238,14 @@ function clearAutosave(){
   clearTimeout(saveTimer);
   autosaveArmed = false;
   try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
-  setSaveStatus("");
+  setSaveStatus(autosaveEnabled() ? "" : "Autosave is off.");
 }
 function restoreAutosave(){
+  if (!autosaveEnabled()) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    setSaveStatus("Autosave is off.");
+    return;
+  }
   let raw = null;
   try { raw = localStorage.getItem(SAVE_KEY); } catch (err) { return; }
   if (!raw) return;
@@ -1253,8 +1271,10 @@ function importJsonFile(file){
       restoringForm = true;
       const restored = applyFormData(data);
       restoringForm = false;
-      autosaveArmed = true;
-      saveAutosave();
+      if (autosaveEnabled()) {
+        autosaveArmed = true;
+        saveAutosave();
+      }
       alert("Import complete. " + restored + " field selections restored. Review the form before generating the PDF.");
     } catch (err) { restoringForm = false; alert("Could not import this file: " + err.message); }
   };
@@ -1293,7 +1313,18 @@ document.getElementById("clearForm").addEventListener("click", () => {
 document.getElementById("epgForm").addEventListener("input", scheduleAutosave);
 document.getElementById("epgForm").addEventListener("change", scheduleAutosave);
 document.getElementById("epgForm").addEventListener("click", e => { if (e.target.closest("button")) scheduleAutosave(); });
+document.getElementById("autosaveToggle").addEventListener("change", () => {
+  const on = autosaveEnabled();
+  writeAutosavePref(on);
+  if (!on) {
+    clearAutosave();
+    return;
+  }
+  autosaveArmed = true;
+  saveAutosave();
+});
 window.addEventListener("pagehide", saveAutosave);
+document.getElementById("autosaveToggle").checked = readAutosavePref();
 fillMadeOnSelects();
 fillOccupationSelect(document.getElementById("w1Occupation"));
 fillOccupationSelect(document.getElementById("w2Occupation"));
