@@ -200,7 +200,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   <div class="notes"><ul>
     <li>Note: An enduring guardian cannot be authorised to make decisions about financial or property matters.</li>
     <li>If all functions are authorised, keep 4A and cross out 4B. If only specified functions are authorised, cross out 4A and cross out any function in 4B that is not authorised.</li>
-    <li>If a function is not listed, write it in j or k, or on an attachment signed by the appointor and the witnesses.</li>
+    <li>If a function is not listed, write it in J. or K., or on an attachment signed by the appointor and the witnesses.</li>
   </ul></div>
   <label class="choice"><input type="radio" name="functionsMode" value="all" checked> 4A All functions authorised</label>
   <label class="choice"><input type="radio" name="functionsMode" value="selected"> 4B Only specified functions authorised</label>
@@ -208,8 +208,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
     <p class="muted">Select the functions to authorise. Unselected functions will be crossed out on the form.</p>
     <div id="fnList"></div>
     <div class="grid" style="margin-top:10px">
-      <div><label for="fnExtra1">Additional function (j), if any</label><textarea id="fnExtra1" rows="2"></textarea></div>
-      <div><label for="fnExtra2">Additional function (k), if any</label><textarea id="fnExtra2" rows="2"></textarea></div>
+      <div><label for="fnExtra1">J. Additional function, if any</label><textarea id="fnExtra1" rows="2"></textarea></div>
+      <div><label for="fnExtra2">K. Additional function, if any</label><textarea id="fnExtra2" rows="2"></textarea></div>
     </div>
   </div>
 </section>
@@ -308,7 +308,8 @@ const fnList = document.getElementById("fnList");
 FUNCTIONS.forEach((t, i) => {
   const l = document.createElement("label");
   l.className = "choice";
-  l.innerHTML = `<input type="checkbox" id="fn${i}" checked> <span>${String.fromCharCode(97 + i)} ${t}</span>`;
+  l.innerHTML = `<input type="checkbox" id="fn${i}" checked> <span></span>`;
+  l.querySelector("span").textContent = String.fromCharCode(65 + i) + ". " + t;
   fnList.appendChild(l);
 });
 
@@ -866,6 +867,41 @@ async function make(){
     doc.line(L, y, W - R, y);
     y += 5;
   }
+  function checkBox(x, baseline, checked, strike){
+    const s = 3.5;
+    const top = baseline - 3.05;
+    doc.setDrawColor(...(strike ? strikeInk : line));
+    doc.setFillColor(255, 255, 255);
+    doc.setLineWidth(0.35);
+    doc.rect(x, top, s, s, "S");
+    if (checked) {
+      doc.setDrawColor(...(strike ? strikeInk : ink));
+      doc.setLineWidth(0.55);
+      doc.line(x + 0.7, top + 1.85, x + 1.45, top + 2.7);
+      doc.line(x + 1.45, top + 2.7, x + 2.9, top + 0.75);
+    }
+  }
+  function fnRow(letter, text, checked, strike){
+    afterField = false;
+    const size = 10.5;
+    const indent = 7.4;
+    setBody(size, "normal", strike ? strikeInk : ink);
+    const lines = doc.splitTextToSize(letter + " " + text, CONTENT - indent);
+    const lh = size * 0.42 + 1.7;
+    need(lines.length * lh + 1.5);
+    checkBox(L, y, checked, strike);
+    lines.forEach(lineText => {
+      doc.text(lineText, L + indent, y);
+      if (strike) {
+        const w = doc.getTextWidth(lineText);
+        doc.setDrawColor(...strikeInk);
+        doc.setLineWidth(0.35);
+        doc.line(L + indent, y - size * 0.12, L + indent + w, y - size * 0.12);
+      }
+      y += lh;
+    });
+    y += 1.5;
+  }
   function crossedNote(){
     write("Crossed out. Appointor to initial: __________", { size:8, style:"bold", mute:true, after:2 });
   }
@@ -970,14 +1006,13 @@ async function make(){
   write("I authorise my enduring guardian(s) to perform in relation to me only the following functions:", { strike: allFns, after:1.5 });
   FUNCTIONS.forEach((t, i) => {
     const keep = !allFns && checked("fn" + i);
-    write(String.fromCharCode(97 + i) + "  " + t, { strike: allFns || !keep, after:1.2 });
+    fnRow(String.fromCharCode(65 + i) + ".", t, keep, allFns || !keep);
   });
-  const extras = [["j", val("fnExtra1")], ["k", val("fnExtra2")]];
-  if (!allFns && extras.some(([, extra]) => extra)) need(extras.filter(([, extra]) => extra).length * 22);
+  const extras = [["J.", val("fnExtra1")], ["K.", val("fnExtra2")]];
+  need(28);
   extras.forEach(([letter, extra]) => {
     const keep = !allFns && extra;
-    if (keep) field(letter, extra);
-    else write(letter + "  ________________________________", { strike:true, after:1.2 });
+    fnRow(letter, keep ? extra : "________________________________", keep, !keep);
   });
 
   section("5 Circumstances in which enduring guardian(s) may act");
