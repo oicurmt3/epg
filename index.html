@@ -747,7 +747,8 @@ async function make(){
     doc.text("Enduring Power of Guardianship", L, H - 7);
     doc.text(pageNo + " / " + total, W - R, H - 7, { align:"right" });
   }
-  function newPage(){ doc.addPage(); y = 16; }
+  let afterField = false;
+  function newPage(){ doc.addPage(); y = 16; afterField = false; }
   function need(h){ if (y + h > H - 18) newPage(); }
   function setBody(size, style, color){
     doc.setFont("helvetica", style || "normal");
@@ -761,7 +762,10 @@ async function make(){
     setBody(size, style, opts.strike ? strikeInk : (opts.mute ? mute : ink));
     const lines = doc.splitTextToSize(String(text), CONTENT - indent);
     const lh = opts.lh || (size * 0.42 + 1.7);
-    need(lines.length * lh + (opts.after ?? 2));
+    const lead = afterField ? 4 : 0;
+    afterField = false;
+    need(lead + lines.length * lh + (opts.after ?? 2));
+    if (lead && y > 18) y += lead;
     lines.forEach(lineText => {
       doc.text(lineText, L + indent, y);
       if (opts.strike) {
@@ -775,6 +779,7 @@ async function make(){
     y += opts.after ?? 2;
   }
   function section(title){
+    afterField = false;
     need(42);
     y += y > 20 ? 6 : 2;
     doc.setFillColor(...headFill);
@@ -818,6 +823,7 @@ async function make(){
     need(LABEL_ABOVE + LABEL_BELOW + spec.boxH + 3.2);
     y += LABEL_ABOVE;
     y = drawField(spec, y) + 3.2;
+    afterField = true;
   }
   function fieldPair(left, right){
     const gap = 4;
@@ -832,8 +838,10 @@ async function make(){
     const top = y;
     drawField(a, top);
     y = drawField(b, top) + 3.2;
+    afterField = true;
   }
   function signBox(label){
+    afterField = false;
     need(26);
     y += LABEL_ABOVE;
     setBody(8, "normal", mute);
@@ -850,6 +858,7 @@ async function make(){
     y += 19.4;
   }
   function signRule(){
+    afterField = false;
     need(6);
     if (y <= 18) return;
     doc.setDrawColor(214, 221, 230);
@@ -928,6 +937,7 @@ async function make(){
       field("appointee’s residential address", s.address);
       write("to be my substitute enduring guardian in substitution of " + s.subFor + ".", { after:2 });
     });
+    need(42);
     write("My substitute enduring guardian(s) is (are) to be my enduring guardian(s) in the following circumstances:", { after:1.5 });
     field("Circumstances", val("subCirc"));
   }
@@ -962,7 +972,9 @@ async function make(){
     const keep = !allFns && checked("fn" + i);
     write(String.fromCharCode(97 + i) + "  " + t, { strike: allFns || !keep, after:1.2 });
   });
-  [["j", val("fnExtra1")], ["k", val("fnExtra2")]].forEach(([letter, extra]) => {
+  const extras = [["j", val("fnExtra1")], ["k", val("fnExtra2")]];
+  if (!allFns && extras.some(([, extra]) => extra)) need(extras.filter(([, extra]) => extra).length * 22);
+  extras.forEach(([letter, extra]) => {
     const keep = !allFns && extra;
     if (keep) field(letter, extra);
     else write(letter + "  ________________________________", { strike:true, after:1.2 });
@@ -971,6 +983,7 @@ async function make(){
   section("5 Circumstances in which enduring guardian(s) may act");
   const limitCirc = !!val("actCirc");
   if (!limitCirc) crossedNote();
+  if (limitCirc) need(36);
   write("My enduring guardian(s) may act only in the following circumstances:", { strike: !limitCirc, after:1.5 });
   if (limitCirc) field("Circumstances", val("actCirc"));
 
@@ -978,6 +991,7 @@ async function make(){
   section("6 Directions about how enduring guardian(s) to perform functions");
   const hasDir = !!val("directions");
   if (!hasDir) crossedNote();
+  if (hasDir) need(40);
   write("My enduring guardian(s) is (are) to perform his/her (their) functions in accordance with the following directions:", { strike: !hasDir, after:1.5 });
   if (hasDir) field("Directions", val("directions"));
 
