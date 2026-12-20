@@ -93,6 +93,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 <header>
   <h1>Enduring Power of Guardianship</h1>
   <p>Complete this assistant to prepare the Enduring Power of Guardianship form published by the Office of the Public Advocate. That form is substantially in the form of Schedule 1 of the Guardianship and Administration Regulations 2005 (WA). Unused alternative clauses are crossed out so they can be initialled by hand.</p>
+  <p class="small" id="saveStatus" hidden></p>
 </header>
 <div class="notice"><strong>Important:</strong> This app prepares the prescribed form. It does not provide legal advice, assess full legal capacity, or confirm that a witness is authorised. An enduring power of guardianship is not valid unless it is in the form, or substantially in the form, prescribed by the regulations, and unless the signing and witnessing requirements in section 110E of the Guardianship and Administration Act 1990 (WA) are met. Signatures must be made by hand. After printing, the appointor should initial every clause that has been crossed out. Store and share the completed document securely.</div>
 
@@ -1165,41 +1166,97 @@ function restoreExtras(data){
   (data.extraGuardians || []).forEach(n => document.getElementById("extraGuardians").appendChild(personBlock("guardian", n)));
   (data.extraSubs || []).forEach(n => document.getElementById("extraSubs").appendChild(personBlock("sub", n)));
 }
+function applyFormData(data){
+  restoreExtras(data);
+  let restored = 0;
+  Object.entries(data.fields).forEach(([id, item]) => {
+    const el = document.getElementById(id); if (!el || !item || !Object.prototype.hasOwnProperty.call(item, "value")) return;
+    if (el.type === "checkbox") el.checked = !!item.value; else if (el.type !== "radio") applyImportedValue(el, item.value);
+    restored++;
+  });
+  Object.entries(data.radios).forEach(([name, value]) => {
+    const mapped = name === "death" && value === "na" ? null : value;
+    if (!mapped) return;
+    const el = Array.from(document.querySelectorAll('#epgForm input[type="radio"]')).find(x => x.name === name && x.value === mapped);
+    if (el) { el.checked = true; restored++; }
+  });
+  if (data.version === 1 && (val("s1Name") || val("s2Name"))) document.getElementById("appointSubs").checked = true;
+  if (data.showSub2 || val("s2Name") || val("s2Address") || val("s2For") || (data.extraSubs || []).length) showSub2();
+  else hideSub2();
+  fillDayOptions();
+  syncMadeOnFromParts();
+  restoreOccupationFields(data.fields);
+  Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
+  sync();
+  Object.entries(data.fields).forEach(([id, item]) => {
+    if (!/^(ea|sa)\d+/.test(id) || !item || item.value === "" || item.value == null) return;
+    const el = document.getElementById(id);
+    if (el) applyImportedValue(el, item.value);
+  });
+  restoreOccupationFields(data.fields);
+  return restored;
+}
+const SAVE_KEY = "epg-form-autosave";
+let saveTimer = 0;
+let restoringForm = false;
+let autosaveArmed = false;
+function setSaveStatus(text){
+  const el = document.getElementById("saveStatus");
+  el.hidden = !text;
+  el.textContent = text || "";
+}
+function saveAutosave(){
+  if (restoringForm || !autosaveArmed) return;
+  clearTimeout(saveTimer);
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(collectFormData()));
+    setSaveStatus("Saved in this browser.");
+  } catch (err) {
+    setSaveStatus("This browser could not save the form.");
+  }
+}
+function scheduleAutosave(){
+  if (restoringForm) return;
+  autosaveArmed = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveAutosave, 350);
+}
+function clearAutosave(){
+  clearTimeout(saveTimer);
+  autosaveArmed = false;
+  try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+  setSaveStatus("");
+}
+function restoreAutosave(){
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (err) { return; }
+  if (!raw) return;
+  restoringForm = true;
+  try {
+    const data = JSON.parse(raw);
+    if (!data || data.format !== "enduring-power-of-guardianship" || !data.fields || typeof data.fields !== "object" || !data.radios || typeof data.radios !== "object") throw new Error("bad save");
+    applyFormData(data);
+    autosaveArmed = true;
+    setSaveStatus("Restored the form saved in this browser.");
+  } catch (err) {
+    clearAutosave();
+  } finally {
+    restoringForm = false;
+  }
+}
 function importJsonFile(file){
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
       if (!data || data.format !== "enduring-power-of-guardianship" || !data.fields || typeof data.fields !== "object" || !data.radios || typeof data.radios !== "object") throw new Error("This is not a recognised Enduring Power of Guardianship JSON file.");
-      restoreExtras(data);
-      let restored = 0;
-      Object.entries(data.fields).forEach(([id, item]) => {
-        const el = document.getElementById(id); if (!el || !item || !Object.prototype.hasOwnProperty.call(item, "value")) return;
-        if (el.type === "checkbox") el.checked = !!item.value; else if (el.type !== "radio") applyImportedValue(el, item.value);
-        restored++;
-      });
-      Object.entries(data.radios).forEach(([name, value]) => {
-        const mapped = name === "death" && value === "na" ? null : value;
-        if (!mapped) return;
-        const el = Array.from(document.querySelectorAll('#epgForm input[type="radio"]')).find(x => x.name === name && x.value === mapped);
-        if (el) { el.checked = true; restored++; }
-      });
-      if (data.version === 1 && (val("s1Name") || val("s2Name"))) document.getElementById("appointSubs").checked = true;
-      if (data.showSub2 || val("s2Name") || val("s2Address") || val("s2For") || (data.extraSubs || []).length) showSub2();
-      else hideSub2();
-      fillDayOptions();
-      syncMadeOnFromParts();
-      restoreOccupationFields(data.fields);
-      Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
-      sync();
-      Object.entries(data.fields).forEach(([id, item]) => {
-        if (!/^(ea|sa)\d+/.test(id) || !item || item.value === "" || item.value == null) return;
-        const el = document.getElementById(id);
-        if (el) applyImportedValue(el, item.value);
-      });
-      restoreOccupationFields(data.fields);
+      restoringForm = true;
+      const restored = applyFormData(data);
+      restoringForm = false;
+      autosaveArmed = true;
+      saveAutosave();
       alert("Import complete. " + restored + " field selections restored. Review the form before generating the PDF.");
-    } catch (err) { alert("Could not import this file: " + err.message); }
+    } catch (err) { restoringForm = false; alert("Could not import this file: " + err.message); }
   };
   reader.onerror = () => alert("The JSON file could not be read.");
   reader.readAsText(file);
@@ -1218,6 +1275,7 @@ helpBackdrop.addEventListener("click", closeHelp);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !helpPanel.classList.contains("hidden")) closeHelp(); });
 document.getElementById("clearForm").addEventListener("click", () => {
   if (!confirm("Clear every field?")) return;
+  restoringForm = true;
   document.getElementById("epgForm").reset();
   document.getElementById("extraGuardians").innerHTML = "";
   document.getElementById("extraSubs").innerHTML = "";
@@ -1228,13 +1286,20 @@ document.getElementById("clearForm").addEventListener("click", () => {
   Object.keys(carriedAccept).forEach(id => delete carriedAccept[id]);
   document.getElementById("reviewBox").classList.add("hidden");
   sync();
+  restoringForm = false;
+  clearAutosave();
   window.scrollTo({ top:0, behavior:"smooth" });
 });
+document.getElementById("epgForm").addEventListener("input", scheduleAutosave);
+document.getElementById("epgForm").addEventListener("change", scheduleAutosave);
+document.getElementById("epgForm").addEventListener("click", e => { if (e.target.closest("button")) scheduleAutosave(); });
+window.addEventListener("pagehide", saveAutosave);
 fillMadeOnSelects();
 fillOccupationSelect(document.getElementById("w1Occupation"));
 fillOccupationSelect(document.getElementById("w2Occupation"));
 loadSignFont();
 sync();
+restoreAutosave();
 </script>
 </body>
 </html>
