@@ -32,6 +32,19 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent2);border-
 .choice input{width:auto;margin-top:4px;accent-color:var(--accent2)}
 .sub{background:var(--panel2);border-radius:10px;padding:14px;margin-top:12px}
 .sub .sub{border:1px solid var(--line);background:#1a2740}
+.card.role-appointor,.sub.role-appointor{background:#1a3144;border-color:#3d6a86}
+.card.role-guardian,.sub.role-guardian{background:#17332f;border-color:#3d7a68}
+.card.role-substitute,.sub.role-substitute{background:#332818;border-color:#8a6a32}
+.card.role-witness,.sub.role-witness{background:#2a2540;border-color:#6d5f9a}
+.role-signer{background:#33281f;border-color:#8a6848}
+.card[class*="role-"],.sub[class*="role-"]{border-style:solid;border-width:1px;border-left-width:4px}
+.role-appointor .notes{background:#163044;border-left-color:#7eb6d6}
+.role-guardian .notes{background:#14302c;border-left-color:#8dceb6}
+.role-substitute .notes{background:#2c2416;border-left-color:#e0c080}
+.role-appointor .sub:not([class*="role-"]){background:#214056}
+.role-guardian .sub:not([class*="role-"]){background:#1d403a}
+.role-substitute .sub:not([class*="role-"]){background:#3d311c}
+.grid.role-signer{border:1px solid #8a6848;border-left-width:4px;border-radius:10px;padding:12px;margin-top:10px}
 .muted,.small{color:var(--muted);font-size:13px}
 .small{font-size:12px}
 .notes{background:#152033;border-left:3px solid var(--accent2);padding:10px 12px;margin:0 0 14px;border-radius:0 8px 8px 0}
@@ -131,7 +144,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
 <div class="help-backdrop hidden" id="helpBackdrop"></div>
 
 <form id="epgForm">
-<section class="card">
+<section class="card role-appointor">
   <h2>Appointor</h2>
   <div class="notes"><p>Insert the day, month and year, the appointor’s full name and residential address, and the appointor’s date of birth. The appointor must be 18 years of age or older and have full legal capacity.</p></div>
   <div class="date-row">
@@ -148,7 +161,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </div>
 </section>
 
-<section class="card">
+<section class="card role-guardian">
   <h2>1 Appointment of enduring guardian(s)</h2>
   <div class="notes"><ul>
     <li>To appoint one person as sole enduring guardian, write their name and address under 1A and cross out 1B.</li>
@@ -158,14 +171,14 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </ul></div>
   <label class="choice"><input type="radio" name="guardianType" value="sole" checked> 1A Sole enduring guardian</label>
   <label class="choice"><input type="radio" name="guardianType" value="joint"> 1B Joint enduring guardians</label>
-  <div class="sub"><h3>Guardian 1</h3><div class="grid"><div><label for="g1Name">I appoint (appointee’s full name)</label><input id="g1Name"></div><div class="full"><label for="g1Address">Of (appointee’s residential address)</label><textarea id="g1Address"></textarea></div></div></div>
-  <div class="sub" id="jointFields"><h3>Guardian 2 (joint appointment)</h3><div class="grid"><div><label for="g2Name">And (appointee’s full name)</label><input id="g2Name"></div><div class="full"><label for="g2Address">Of (appointee’s residential address)</label><textarea id="g2Address"></textarea></div></div>
+  <div class="sub role-guardian"><h3>Guardian 1</h3><div class="grid"><div><label for="g1Name">I appoint (appointee’s full name)</label><input id="g1Name"></div><div class="full"><label for="g1Address">Of (appointee’s residential address)</label><textarea id="g1Address"></textarea></div></div></div>
+  <div class="sub role-guardian" id="jointFields"><h3>Guardian 2 (joint appointment)</h3><div class="grid"><div><label for="g2Name">And (appointee’s full name)</label><input id="g2Name"></div><div class="full"><label for="g2Address">Of (appointee’s residential address)</label><textarea id="g2Address"></textarea></div></div>
     <div id="extraGuardians"></div>
     <button class="secondary" type="button" id="addGuardian" style="margin-top:12px">Add another joint enduring guardian</button>
   </div>
 </section>
 
-<section class="card">
+<section class="card role-substitute">
   <h2>2 Appointment of substitute enduring guardian(s)</h2>
   <div class="notes"><ul>
     <li>If one or more substitute enduring guardians are appointed, complete section 2 and write the circumstances in which the substitute is to act.</li>
@@ -174,8 +187,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </ul></div>
   <label class="choice"><input type="checkbox" id="appointSubs"> I appoint one or more substitute enduring guardians.</label>
   <div id="subFields">
-    <div class="sub"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">I appoint (appointee’s full name)</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><input id="s1For"></div><div class="full"><label for="s1Address">Of (appointee’s residential address)</label><textarea id="s1Address"></textarea></div></div></div>
-    <div class="sub hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">I appoint (appointee’s full name)</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Of (appointee’s residential address)</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
+    <div class="sub role-substitute"><h3>Substitute enduring guardian 1</h3><div class="grid"><div><label for="s1Name">I appoint (appointee’s full name)</label><input id="s1Name"></div><div><label for="s1For">In substitution of (enduring guardian’s name)</label><input id="s1For"></div><div class="full"><label for="s1Address">Of (appointee’s residential address)</label><textarea id="s1Address"></textarea></div></div></div>
+    <div class="sub role-substitute hidden" id="sub2Block"><h3>Substitute enduring guardian 2</h3><div class="grid"><div><label for="s2Name">I appoint (appointee’s full name)</label><input id="s2Name"></div><div><label for="s2For">In substitution of (enduring guardian’s name)</label><input id="s2For"></div><div class="full"><label for="s2Address">Of (appointee’s residential address)</label><textarea id="s2Address"></textarea></div></div><button class="secondary" type="button" id="removeSub2" style="margin-top:12px">Remove</button></div>
     <div id="extraSubs"></div>
     <button class="secondary" type="button" id="addSub" style="margin-top:12px">Add another substitute enduring guardian</button>
     <div style="margin-top:12px"><label for="subCirc">My substitute enduring guardian(s) is (are) to be my enduring guardian(s) in the following circumstances</label><textarea id="subCirc" placeholder="For example: if my sole enduring guardian dies or becomes incapacitated, my substitute enduring guardian is to be my sole enduring guardian."></textarea></div>
@@ -228,7 +241,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   <textarea id="directions"></textarea>
 </section>
 
-<section class="card">
+<section class="card role-appointor">
   <h2>Appointor signing and witnesses</h2>
   <div class="notes"><ul>
     <li>If you are physically incapable of signing, another person may sign in your presence and at your direction.</li>
@@ -238,8 +251,8 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
     <li>The witnesses must sign in your presence, in the presence of any person who signed for you, and in the presence of each other.</li>
   </ul></div>
   <label class="choice"><input type="checkbox" id="signedByOther"> Another person will sign in my presence and at my direction.</label>
-  <div class="grid hidden" id="directionFields"><div class="full"><label for="signerName">Full name of person signing at the appointor’s direction</label><input id="signerName"></div></div>
-  <div class="sub">
+  <div class="grid hidden role-signer" id="directionFields"><div class="full"><label for="signerName">Full name of person signing at the appointor’s direction</label><input id="signerName"></div></div>
+  <div class="sub role-witness">
     <h3>Witnessed by a person authorised to witness statutory declarations</h3>
     <div class="grid">
       <div><label for="w1Name">Authorised witness’s full name</label><input id="w1Name"></div>
@@ -248,7 +261,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
       <div><label for="w1Date">On (date)</label><input type="date" id="w1Date"></div>
     </div>
   </div>
-  <div class="sub">
+  <div class="sub role-witness">
     <h3>And by another person</h3>
     <div class="grid">
       <div><label for="w2Name">Other witness’s full name</label><input id="w2Name"></div>
@@ -259,7 +272,7 @@ button{border:0;border-radius:9px;padding:12px 17px;font:600 14px system-ui;curs
   </div>
 </section>
 
-<section class="card">
+<section class="card role-appointor">
   <h2>Optional statement about advance health directive</h2>
   <div class="notes"><p>If yes, tick or cross the box. The enduring power of guardianship is still valid if this box is left blank.</p></div>
   <label class="choice"><input type="checkbox" id="ahd"> I have made an Advance Health Directive</label>
@@ -461,7 +474,7 @@ function hideSub2(){
 function personBlock(kind, n){
   const prefix = kind === "guardian" ? "g" : "s";
   const wrap = document.createElement("div");
-  wrap.className = "sub";
+  wrap.className = kind === "guardian" ? "sub role-guardian" : "sub role-substitute";
   wrap.dataset.extra = prefix + n;
   if (kind === "guardian") {
     wrap.innerHTML = `<h3>Additional joint enduring guardian ${n}</h3><div class="grid"><div><label for="g${n}Name">I appoint (appointee’s full name)</label><input id="g${n}Name"></div><div class="full"><label for="g${n}Address">Of (appointee’s residential address)</label><textarea id="g${n}Address"></textarea></div></div><button class="secondary" type="button" data-remove="${prefix}${n}">Remove</button>`;
@@ -507,9 +520,9 @@ function acceptanceCard(prefix, title){
     const who = n === 1 ? "Authorised witness" : "Other witness";
     const heading = n === 1 ? "Witnessed by a person authorised to witness statutory declarations" : "And by another person";
     const occ = n === 1 ? "Occupation of authorised witness" : "Occupation";
-    return `<div class="sub"><h3>${heading}</h3><div class="grid"><div><label for="${prefix}W${n}Name">${who}’s full name</label><input id="${prefix}W${n}Name"></div><div><label for="${prefix}W${n}Address">${who}’s address</label><input id="${prefix}W${n}Address"></div><div><label for="${prefix}W${n}Occ">${occ}</label><select id="${prefix}W${n}Occ"><option value="">Select occupation</option></select><input id="${prefix}W${n}OccOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of witness ${n}"></div><div><label for="${prefix}W${n}Date">On (date)</label><input type="date" id="${prefix}W${n}Date"></div></div></div>`;
+    return `<div class="sub role-witness"><h3>${heading}</h3><div class="grid"><div><label for="${prefix}W${n}Name">${who}’s full name</label><input id="${prefix}W${n}Name"></div><div><label for="${prefix}W${n}Address">${who}’s address</label><input id="${prefix}W${n}Address"></div><div><label for="${prefix}W${n}Occ">${occ}</label><select id="${prefix}W${n}Occ"><option value="">Select occupation</option></select><input id="${prefix}W${n}OccOther" class="occ-other hidden" placeholder="Occupation" aria-label="Other occupation of witness ${n}"></div><div><label for="${prefix}W${n}Date">On (date)</label><input type="date" id="${prefix}W${n}Date"></div></div></div>`;
   };
-  return `<div class="sub" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">I, (name of appointee)</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">On (date)</label><input type="date" id="${prefix}Date"></div></div>${witness(1)}${witness(2)}</div>`;
+  return `<div class="sub ${prefix.startsWith("sa") ? "role-substitute" : "role-guardian"}" data-accept="${prefix}"><h3>${title}</h3><div class="grid"><div><label for="${prefix}Name">I, (name of appointee)</label><input id="${prefix}Name"></div><div><label for="${prefix}Date">On (date)</label><input type="date" id="${prefix}Date"></div></div>${witness(1)}${witness(2)}</div>`;
 }
 const carriedAccept = {};
 function appointorDate(){
